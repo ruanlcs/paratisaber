@@ -86,7 +86,14 @@ fim algoritmo
 ## Variáveis e tipos de dados
 
 Uma **variável** é um espaço na memória, com um nome, que guarda um valor que
-pode mudar durante a execução do programa.
+pode mudar durante a execução do programa. Pense nela como uma caixa etiquetada:
+a etiqueta é o nome da variável, e o que está dentro da caixa é o valor. Dá para
+trocar o conteúdo da caixa quando quiser, mas a etiqueta continua a mesma.
+
+O comando que coloca um valor na variável chama-se **atribuição**. No exemplo
+abaixo, `idade = 25` guarda o valor 25 na variável `idade`. Escolher nomes que
+digam o que a variável guarda, como `idade` em vez de `x`, torna o algoritmo bem
+mais fácil de ler.
 
 ```text
 idade = 25
@@ -95,7 +102,10 @@ preco = 19.90
 ativo = verdadeiro
 ```
 
-Os **tipos de dados** mais comuns são:
+Cada variável guarda um valor de um certo **tipo de dado**. O tipo diz que valores
+são permitidos e que operações fazem sentido: é possível somar dois números, mas
+somar dois textos não é uma conta, e sim uma junção de palavras. Os tipos mais
+comuns são:
 
 | Tipo | Guarda | Exemplo |
 | --- | --- | --- |
@@ -115,6 +125,12 @@ Os **tipos de dados** mais comuns são:
 | `*` | Multiplicação |
 | `/` | Divisão (neste pseudocódigo, resulta em número real: `30 / 4` dá `7.5`) |
 | `%` | Resto da divisão (módulo) |
+
+Quando uma expressão mistura várias operações, a **ordem de precedência** define o
+que é feito primeiro: multiplicação, divisão e resto vêm antes de soma e
+subtração. Assim, `2 + 3 * 4` resulta em 14, e não em 20. Para mudar a ordem, use
+parênteses: `(2 + 3) * 4` resulta em 20. Na dúvida, use parênteses, porque eles
+deixam a intenção clara para quem lê.
 
 ### Relacionais
 
@@ -243,7 +259,11 @@ fim enquanto
 
 ### Para
 
-Repete um **número conhecido de vezes**.
+Repete um **número conhecido de vezes**. O `para` já cuida sozinho da variável de
+controle, que começa em um valor, aumenta a cada volta e para quando chega ao
+limite. Por isso é mais curto e menos sujeito ao erro de esquecer de atualizar o
+contador. Use `para` quando você sabe quantas voltas serão dadas, e `enquanto`
+quando a repetição depende de uma condição que pode mudar ao longo da execução.
 
 ```text
 para i de 1 até 5 faça
@@ -303,7 +323,14 @@ Saída: `30 / 4 = 7.5`.
 ## Funções
 
 Uma **função** é um bloco de código com nome que executa uma tarefa e pode ser
-reutilizado. Ela divide um problema grande em partes menores (modularização).
+reutilizado. Ela divide um problema grande em partes menores, o que se chama
+**modularização**. Em vez de repetir o mesmo trecho em vários lugares, você o
+escreve uma vez, dá um nome e o chama sempre que precisar. Se for preciso
+corrigir alguma coisa, a correção é feita em um só lugar.
+
+Uma função pode receber valores de entrada, chamados **parâmetros**, e devolver um
+resultado com o comando `retorne`. No exemplo abaixo, `a` e `b` são os parâmetros
+e a função devolve a soma deles:
 
 ```text
 função somar(a, b)
@@ -323,24 +350,23 @@ resultado = somar(7, 3)   // resultado = 10
 - **Erro de um (off-by-one):** num vetor de 4 elementos, usar `para i de 0 até 4`
   tenta acessar `notas[4]`, que não existe.
 
-## Situações reais
+## Onde a lógica aparece
 
-A lógica de programação aparece em qualquer sistema:
+A lógica de programação está presente em qualquer sistema, mesmo nos mais simples.
+Em uma tela de **login**, uma decisão composta libera o acesso se a senha está
+correta **E** as tentativas são menores que 3, e bloqueia caso contrário. No
+**cálculo de frete**, uma decisão encadeada escolhe o valor conforme a faixa de
+peso ou de distância. Em um **boletim escolar**, um laço percorre os alunos, um
+vetor guarda as notas de cada um, a média é calculada e uma decisão define a
+aprovação. Em um **caixa eletrônico**, um laço repete o menu enquanto o usuário não
+escolher sair.
 
-- **Login:** se a senha está correta **E** as tentativas são menores que 3,
-  libera o acesso. Caso contrário, bloqueia.
-- **Cálculo de frete:** decisão encadeada por faixa de peso ou de distância.
-- **Boletim escolar:** repetição sobre os alunos, média por vetor de notas e
-  decisão de aprovação.
-- **Caixa eletrônico:** repetir o menu enquanto o usuário não escolher sair.
-
-## Aplicações
-
-- **Aprender qualquer linguagem:** a lógica é a mesma, muda só a sintaxe.
-- **Automação de tarefas:** transformar uma rotina repetitiva em um programa.
-- **Análise de dados:** ao trabalhar com [Python](/programacao/python/) ou
-  [R](/programacao/r/), os mesmos laços e condicionais se aplicam.
-- **Provas e entrevistas:** muitas avaliações de TI testam raciocínio lógico.
+Dominar essa base vale para qualquer caminho em TI. A lógica é a mesma em todas as
+linguagens, e só a sintaxe muda, então quem a domina aprende uma nova linguagem
+com mais facilidade. Ela também é o ponto de partida para **automatizar tarefas
+repetitivas**, e na **análise de dados**, com [Python](/programacao/python/) ou
+[R](/programacao/r/), os mesmos laços e condicionais aparecem o tempo todo. Por fim,
+muitas provas e entrevistas de TI avaliam justamente o raciocínio lógico.
 
 ## Revisão
 
