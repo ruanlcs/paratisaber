@@ -1,0 +1,245 @@
+---
+title: "Modelos de implantação em nuvem: pública, privada, híbrida e comunitária"
+description: Entenda os quatro modelos de implantação da computação em nuvem (pública, privada, híbrida e comunitária), com exemplos, diagramas, vantagens, cuidados e exercícios.
+---
+
+import Mermaid from '../../../components/Mermaid.astro';
+
+Quando uma organização decide usar a nuvem, uma das primeiras perguntas é **quem
+vai usar a infraestrutura e quem vai controlá-la**. É isso que os **modelos de
+implantação** descrevem. Eles não dizem o que o provedor entrega (isso é o modelo
+de serviço), mas sim como a nuvem é compartilhada e a quem ela pertence.
+
+A classificação mais usada vem do **NIST**, o instituto de padrões dos Estados
+Unidos, que define quatro modelos: pública, privada, comunitária e híbrida. Cada um
+é uma resposta diferente para o equilíbrio entre custo, controle, segurança e
+flexibilidade.
+
+## Conceitos fundamentais
+
+### Implantação e serviço são coisas diferentes
+
+Os modelos de implantação costumam ser confundidos com os modelos de serviço, mas
+respondem a perguntas diferentes:
+
+| | Modelo de serviço | Modelo de implantação |
+| --- | --- | --- |
+| **Pergunta que responde** | O que o provedor entrega? | Quem usa e quem controla a infraestrutura? |
+| **Opções** | IaaS, PaaS, SaaS | Pública, privada, híbrida, comunitária |
+
+Os modelos de serviço estão em [IaaS, PaaS e SaaS](/nuvem/modelos-de-servico/). As
+duas classificações se combinam: é possível, por exemplo, usar IaaS em uma nuvem
+pública ou PaaS em uma nuvem privada.
+
+### Nuvem pública
+
+Na nuvem pública, a infraestrutura pertence a um provedor e é oferecida ao público
+em geral. Vários clientes compartilham os mesmos recursos físicos, mas cada um
+enxerga apenas o seu ambiente. Amazon Web Services, Microsoft Azure e Google Cloud
+são exemplos.
+
+O principal atrativo é o custo inicial baixo: não é preciso comprar equipamento, e
+a cobrança acompanha o uso. A escala também é um ponto forte, porque o cliente pode
+contratar mais capacidade em minutos. O cuidado é o controle: o cliente depende do
+provedor e tem pouca influência sobre onde exatamente os dados ficam armazenados.
+
+### Nuvem privada
+
+A nuvem privada é de uso exclusivo de uma única organização. Ela pode ser
+construída e operada pela própria organização ou por um terceiro, e pode ficar
+dentro das instalações dela ou em outro lugar. O que a define é o uso exclusivo,
+não a localização.
+
+Esse modelo oferece mais controle sobre dados, desempenho e segurança, e por isso é
+procurado por organizações com exigências rígidas. Em contrapartida, o custo e o
+trabalho de manutenção costumam ser maiores, e a organização perde parte da
+elasticidade que a nuvem pública oferece.
+
+### Nuvem comunitária
+
+A nuvem comunitária é compartilhada por várias organizações que têm **interesses em
+comum**, como a mesma missão, os mesmos requisitos de segurança ou as mesmas regras
+de conformidade. Ela pode pertencer a uma ou mais organizações da comunidade, a um
+terceiro ou a uma combinação deles.
+
+A vantagem é dividir o custo e atender, em um só ambiente, requisitos que todos
+compartilham. O cuidado é a governança: como várias organizações participam, é
+preciso combinar regras de uso, responsabilidades e prioridades.
+
+### Nuvem híbrida
+
+A nuvem híbrida combina duas ou mais nuvens, como uma privada e uma pública. Elas
+continuam sendo ambientes distintos, mas ficam ligadas por uma tecnologia que
+permite **mover dados e aplicações** entre eles. A ideia é colocar cada carga de
+trabalho no lugar mais adequado.
+
+Isso dá flexibilidade, mas traz complexidade. É preciso integrar os ambientes,
+manter a segurança entre eles e acompanhar custos em mais de um lugar.
+
+## Como funciona
+
+### Comparativo
+
+| Modelo | Quem usa | Quem opera (em geral) | Ponto forte | Atenção |
+| --- | --- | --- | --- | --- |
+| **Pública** | Público em geral, vários clientes | O provedor | Baixo custo inicial e escalabilidade | Menos controle sobre onde os dados ficam |
+| **Privada** | Uma única organização | A própria organização ou um terceiro | Mais controle e segurança | Custo e manutenção mais altos |
+| **Comunitária** | Organizações com interesses em comum | Uma ou mais organizações da comunidade, ou um terceiro | Requisitos comuns atendidos e custo dividido | Governança compartilhada entre as organizações |
+| **Híbrida** | Uma organização que combina nuvens | Depende de cada nuvem que compõe o conjunto | Flexibilidade para colocar cada carga no lugar certo | Integração e gestão mais complexas |
+
+### Nuvem híbrida em um diagrama
+
+Na nuvem híbrida, cada parte fica onde faz mais sentido. Os dados sensíveis ficam na
+nuvem privada, enquanto aplicações com picos de acesso usam a capacidade da nuvem
+pública:
+
+<Mermaid code={`flowchart LR
+    subgraph H["Nuvem híbrida"]
+        subgraph PV["Nuvem privada"]
+            D["Dados sensíveis de clientes"]
+        end
+        subgraph PB["Nuvem pública"]
+            W["Site com picos de acesso"]
+        end
+        PV <-->|"conexão e portabilidade"| PB
+    end
+`} />
+
+Quando a demanda passa da capacidade da nuvem privada, a carga extra pode ser
+enviada para a pública. Essa prática é conhecida como **cloud bursting** ("estouro"
+de nuvem). Ela permite dimensionar o ambiente privado para o uso normal e recorrer
+à nuvem pública apenas nos picos, sem pagar o ano inteiro por uma capacidade que só
+é necessária em alguns dias.
+
+### Como identificar o modelo
+
+Este roteiro ajuda a classificar um cenário em uma questão ou em um projeto:
+
+<Mermaid code={`flowchart TD
+    Q1{"Várias organizações com interesses em comum dividem a infraestrutura?"}
+    Q1 -->|"Sim"| COM["Comunitária"]
+    Q1 -->|"Não"| Q2{"A infraestrutura é de uso exclusivo de uma organização?"}
+    Q2 -->|"Não"| PUB["Pública"]
+    Q2 -->|"Sim"| Q3{"A organização também usa uma nuvem pública, conectada à privada?"}
+    Q3 -->|"Sim"| HIB["Híbrida"]
+    Q3 -->|"Não"| PRI["Privada"]
+`} />
+
+:::tip[Para não confundir]
+A nuvem **comunitária** é a que mais gera dúvida. A chave é "**interesse em
+comum** entre várias organizações". Ela não é a híbrida, que **mistura tipos de
+nuvem**.
+:::
+
+## Exemplos
+
+Uma pequena loja virtual tem poucos recursos e demanda difícil de prever. Ela
+contrata servidores de um provedor de **nuvem pública** e paga só pelo que usa. Se o
+movimento cresce, contrata mais capacidade em poucos minutos, sem comprar nada.
+
+Uma organização que guarda dados muito sensíveis, como registros de pessoas, pode
+preferir uma **nuvem privada**. Ela mantém uma infraestrutura exclusiva, com acesso
+controlado, e aceita o custo maior em troca de mais controle.
+
+Uma loja com grande volume de vendas em datas promocionais pode adotar uma **nuvem
+híbrida**. Os dados dos clientes ficam na nuvem privada, e o site roda na pública.
+Na Black Friday, o site usa mais capacidade da nuvem pública, sem mexer nos dados
+sensíveis.
+
+Várias instituições de um mesmo setor, com as mesmas exigências de conformidade,
+podem dividir uma infraestrutura. Cada uma economiza com o custo compartilhado e
+todas atendem às mesmas regras. Esse é o caso típico de uma **nuvem comunitária**.
+
+## Como escolher
+
+Na prática, a escolha pesa alguns critérios. O **custo** favorece a nuvem pública
+para quem está começando e a privada para cargas estáveis e previsíveis. O
+**controle e a segurança** pesam a favor da privada. A **conformidade** com leis
+como a LGPD, que trata de onde e como os dados pessoais podem ser armazenados, pode
+exigir que certos dados fiquem em um ambiente específico (veja
+[Governança de dados](/analise/governanca-de-dados/)). A **elasticidade**, ou
+seja, a capacidade de crescer e encolher conforme a demanda, favorece a pública. E a
+**capacidade da equipe** conta: operar uma nuvem privada exige conhecimento e
+pessoas dedicadas.
+
+É comum que organizações maiores terminem em um modelo híbrido, porque nem todos os
+sistemas têm as mesmas necessidades. Para entender o que define um serviço de nuvem
+em qualquer um desses modelos, veja as
+[características essenciais](/nuvem/caracteristicas/).
+
+## Revisão
+
+- Os **modelos de implantação** dizem quem usa e como a infraestrutura é
+  compartilhada. Não confundir com os de **serviço** (IaaS, PaaS e SaaS).
+- **Pública:** aberta ao público, de um provedor, recursos compartilhados.
+- **Privada:** uso exclusivo de uma organização, com mais controle.
+- **Comunitária:** compartilhada por organizações com interesses em comum.
+- **Híbrida:** duas ou mais nuvens conectadas, que permitem mover dados e
+  aplicações entre elas.
+- **Cloud bursting:** enviar a carga extra para a nuvem pública quando a privada
+  chega ao limite.
+
+## Exercícios
+
+Tente responder antes de abrir o gabarito.
+
+**1.** Qual a diferença entre modelo de serviço e modelo de implantação?
+
+<details>
+<summary>Ver resposta</summary>
+
+O modelo de **serviço** (IaaS, PaaS, SaaS) indica **o que o provedor entrega**.
+O modelo de **implantação** (pública, privada, híbrida, comunitária) indica
+**quem usa e controla** a infraestrutura.
+
+</details>
+
+**2.** Uma empresa guarda dados sensíveis em infraestrutura própria e usa um
+provedor externo para suportar picos de acesso, com as duas conectadas. Qual é o
+modelo? Justifique.
+
+<details>
+<summary>Ver resposta</summary>
+
+**Nuvem híbrida.** Há duas nuvens distintas (uma privada e uma pública) que
+continuam separadas, mas conectadas por uma tecnologia que permite mover dados e
+aplicações entre elas.
+
+</details>
+
+**3.** Três organizações do mesmo setor, com os mesmos requisitos de
+conformidade, dividem uma infraestrutura. Qual é o modelo?
+
+<details>
+<summary>Ver resposta</summary>
+
+**Nuvem comunitária.** O que caracteriza o modelo é o interesse em comum entre as
+organizações que compartilham a infraestrutura.
+
+</details>
+
+**4.** Cite uma vantagem e um cuidado da nuvem pública.
+
+<details>
+<summary>Ver resposta</summary>
+
+Vantagem: baixo custo inicial e escalabilidade. Cuidado: menor controle sobre onde
+os dados ficam.
+
+</details>
+
+**5.** O que é cloud bursting?
+
+<details>
+<summary>Ver resposta</summary>
+
+É enviar a carga extra para a nuvem pública quando a demanda passa da capacidade
+da nuvem privada.
+
+</details>
+
+## Referências
+
+- [NIST SP 800-145: The NIST Definition of Cloud Computing](https://csrc.nist.gov/pubs/sp/800/145/final)
+- Armbrust, M. et al. *A View of Cloud Computing*. Communications of the ACM,
+  v. 53, n. 4, 2010.
