@@ -5,150 +5,170 @@ description: Entenda o que é o Apache Hadoop e como funciona, com os componente
 
 import Mermaid from '../../../components/Mermaid.astro';
 
-O **Apache Hadoop** é um framework open source que permite **armazenar e
-processar grandes volumes de dados** distribuídos por vários computadores
-comuns, trabalhando juntos como se fossem um só. Foi ele que popularizou o
-processamento de [Big Data](/big-data/) e segue sendo uma referência fundamental
-na área.
+O **Apache Hadoop** é um framework de código aberto, mantido pela Apache Software
+Foundation, que permite **armazenar e processar grandes volumes de dados**
+distribuídos por vários computadores comuns, trabalhando juntos como se fossem um
+só. Ele foi inspirado em artigos publicados pelo Google sobre o seu sistema de
+arquivos distribuído e sobre o modelo de processamento MapReduce.
+
+O Hadoop popularizou o processamento de [Big Data](/big-data/) porque tornou
+possível lidar com volumes que não cabem em uma única máquina sem precisar de
+equipamentos caríssimos. Hoje há alternativas mais rápidas para muitas tarefas,
+como o [Spark](/big-data/spark/), mas entender o Hadoop continua sendo a melhor
+porta de entrada para os conceitos de processamento distribuído.
 
 ## Conceitos fundamentais
 
-Para entender o Hadoop, três ideias são essenciais:
+Três ideias sustentam o Hadoop e ajudam a entender cada decisão do projeto.
 
-- **Processamento distribuído:** em vez de uma única máquina superpoderosa (e
-  cara), o Hadoop divide o trabalho entre muitas máquinas comuns (um *cluster*).
-- **Tolerância a falhas:** como máquinas comuns falham, o Hadoop replica os dados.
-  Se uma máquina cai, os dados continuam disponíveis em outras.
-- **Mover o processamento até o dado:** em vez de trazer os dados até o programa
-  (lento, quando são terabytes), o Hadoop envia o programa até onde o dado já
-  está. Isso reduz muito o tráfego de rede.
+**Processamento distribuído.** Em vez de usar uma única máquina muito potente, o
+Hadoop divide o trabalho entre muitas máquinas comuns, que formam um **cluster**.
+Cada máquina cuida de uma parte do problema e os resultados são combinados no fim.
+Isso permite crescer o sistema simplesmente adicionando mais máquinas.
+
+**Tolerância a falhas.** Quando há centenas de máquinas comuns, é normal que
+algumas falhem todos os dias. O Hadoop parte dessa premissa: ele guarda cópias dos
+dados em máquinas diferentes e, se uma delas cai, o trabalho continua com as
+cópias. A falha deixa de ser exceção e passa a ser tratada como parte do
+funcionamento normal.
+
+**Levar o processamento até o dado.** Mover terabytes de dados pela rede é lento.
+Por isso o Hadoop faz o caminho inverso: envia o programa, que é pequeno, até a
+máquina onde o dado já está guardado. Isso reduz o tráfego de rede e acelera o
+processamento.
 
 :::note
-A grande sacada do Hadoop é usar **hardware barato em grande quantidade** em vez
-de um servidor caríssimo. Dez máquinas comuns custam menos que um supercomputador
-e, juntas, processam mais — desde que o software saiba coordená-las. É aí que o
-Hadoop entra.
+A grande sacada do Hadoop é usar **muitas máquinas comuns** em vez de poucos
+servidores muito caros, deixando ao software a tarefa de coordenar as máquinas e
+de lidar com as falhas delas.
 :::
 
 ## Como funciona: os três componentes
 
-O Hadoop se apoia em três peças principais. Pense nelas como **armazenamento**,
-**processamento** e **coordenação**.
+O Hadoop se apoia em três peças principais: o **HDFS** guarda os dados, o
+**MapReduce** processa e o **YARN** coordena os recursos do cluster.
 
 <Mermaid code={`flowchart TD
-    subgraph Cluster Hadoop
-        Y["YARN<br/>(gerencia os recursos)"]
-        subgraph Armazenamento
-            H["HDFS<br/>(guarda os dados em blocos)"]
-        end
-        subgraph Processamento
-            M["MapReduce<br/>(processa os dados)"]
-        end
+    subgraph CL["Cluster Hadoop"]
+        Y["YARN: gerencia os recursos"]
+        M["MapReduce: processa os dados"]
+        H["HDFS: guarda os dados em blocos"]
         Y --> M
         M <--> H
     end
 `} />
 
-### 1. HDFS — o armazenamento
+### HDFS: o armazenamento
 
-O **HDFS (Hadoop Distributed File System)** é o sistema de arquivos distribuído.
-Ele quebra arquivos grandes em **blocos** e os espalha pelas máquinas do cluster,
-replicando cada bloco (por padrão, **3 cópias**) para tolerar falhas.
+O **HDFS (Hadoop Distributed File System)** é o sistema de arquivos distribuído do
+Hadoop. Ele quebra cada arquivo grande em **blocos**, que por padrão têm até 128
+MB, e espalha esses blocos pelas máquinas do cluster. Cada bloco é **replicado**:
+por padrão, existem 3 cópias dele, em máquinas diferentes.
 
-Ele usa uma arquitetura **mestre-escravo**:
+A arquitetura segue o modelo **mestre e escravos**. O **NameNode** é o mestre. Ele
+não guarda os dados, mas sabe o nome de cada arquivo e em quais máquinas estão os
+seus blocos, como se fosse o índice do sistema. Os **DataNodes** são os
+escravos e guardam de fato os blocos. Para ler um arquivo, o cliente pergunta ao
+NameNode onde estão os blocos e depois busca os dados direto nos DataNodes.
 
-- **NameNode (mestre):** sabe onde cada bloco está guardado. É o "índice" do
-  sistema.
-- **DataNodes (escravos):** guardam de fato os blocos de dados.
+No diagrama, um arquivo de 300 MB é dividido em três blocos, e cada bloco fica em
+três dos quatro DataNodes:
 
 <Mermaid code={`flowchart TD
-    A["Arquivo de 300 MB"] --> B["Dividido em blocos de 128 MB"]
+    A["Arquivo de 300 MB"] --> B["Dividido em blocos de até 128 MB"]
     B --> C["Bloco 1"]
     B --> D["Bloco 2"]
     B --> E["Bloco 3"]
     C --> N1["DataNode A"]
     C --> N2["DataNode B"]
+    C --> N3["DataNode C"]
     D --> N2
-    D --> N3["DataNode C"]
+    D --> N3
+    D --> N4["DataNode D"]
     E --> N1
     E --> N3
+    E --> N4
 `} />
 
-O diagrama mostra a ideia: cada bloco fica em **mais de uma** máquina. Se o
-DataNode A falhar, os blocos 1 e 3 ainda existem em B e C.
+Se o DataNode A falhar, nada se perde: o bloco 1 continua em B e C, e o bloco 3
+continua em C e D. O bloco 2 nem estava em A. O HDFS percebe a falha e cria novas
+cópias em outras máquinas para voltar às 3 réplicas.
 
-### 2. MapReduce — o processamento
+### MapReduce: o processamento
 
-O **MapReduce** é o modelo de processamento original do Hadoop. Ele resolve
-problemas em duas fases:
+O **MapReduce** é o modelo de processamento original do Hadoop. Ele resolve um
+problema em fases, e o programador descreve só o que fazer em cada uma.
 
-- **Map:** cada máquina processa a sua parte dos dados e gera pares
-  **chave → valor**.
-- **Reduce:** os resultados são agrupados pela chave e combinados no resultado
-  final.
+Na fase **Map**, cada máquina processa a parte dos dados que está guardada nela e
+produz pares no formato **chave e valor**. Entre as duas fases acontece o
+*shuffle*, em que o sistema reorganiza os pares e junta todos os que têm a mesma
+chave. Na fase **Reduce**, cada grupo de pares com a mesma chave é combinado em um
+resultado final.
 
-### 3. YARN — a coordenação
+Como as máquinas trabalham em paralelo, cada uma sobre o seu pedaço, o tempo total
+cai conforme o cluster cresce. O ponto fraco é que o MapReduce grava resultados
+intermediários em disco, o que o deixa mais lento que alternativas como o Spark.
+
+### YARN: a coordenação
 
 O **YARN (Yet Another Resource Negotiator)** é o gerente de recursos do cluster.
-Ele decide qual máquina executa cada tarefa e distribui CPU e memória, garantindo
-que os trabalhos não briguem pelos mesmos recursos.
+Ele tem um **ResourceManager**, que decide como dividir CPU e memória entre os
+trabalhos, e um **NodeManager** em cada máquina, que executa as tarefas e informa
+o uso de recursos. Graças ao YARN, vários trabalhos podem dividir o mesmo cluster
+sem que um atrapalhe o outro.
 
 ## Exemplo: contar palavras
 
 O exemplo clássico do MapReduce é **contar quantas vezes cada palavra aparece**
-em um texto gigante. Suponha a frase dividida entre duas máquinas:
-
-- Máquina 1 recebe: `"o gato e o rato"`
-- Máquina 2 recebe: `"o rato e o queijo"`
+em um texto gigante. Para ver o fluxo, imagine um texto minúsculo dividido entre
+duas máquinas: a primeira recebe `"o gato e o rato"` e a segunda recebe `"o rato e
+o queijo"`.
 
 <Mermaid code={`flowchart LR
-    T1["o gato e o rato"] --> Map1["Map 1"]
-    T2["o rato e o queijo"] --> Map2["Map 2"]
+    T1["Texto 1: o gato e o rato"] --> Map1["Map 1"]
+    T2["Texto 2: o rato e o queijo"] --> Map2["Map 2"]
     Map1 --> P1["o:1, gato:1, e:1, o:1, rato:1"]
     Map2 --> P2["o:1, rato:1, e:1, o:1, queijo:1"]
-    P1 --> R["Reduce<br/>(agrupa por palavra)"]
-    P2 --> R
-    R --> F["o:4, e:2, rato:2,<br/>gato:1, queijo:1"]
+    P1 --> SH["Shuffle: agrupa as chaves iguais"]
+    P2 --> SH
+    SH --> R["Reduce: soma cada grupo"]
+    R --> F["o:4, e:2, rato:2, gato:1, queijo:1"]
 `} />
 
-Na fase **Map**, cada máquina conta as palavras do seu pedaço. Na fase
-**Reduce**, as contagens da mesma palavra são somadas. O resultado final: "o"
-aparece 4 vezes, "e" e "rato" 2 vezes cada, e assim por diante.
+Na fase **Map**, cada máquina percorre o seu pedaço do texto e escreve um par para
+cada palavra, com o valor 1. No *shuffle*, todos os pares da mesma palavra vão
+para o mesmo lugar. Na fase **Reduce**, as contagens de cada palavra são somadas.
+O resultado: "o" aparece 4 vezes, "e" e "rato" 2 vezes cada, e "gato" e "queijo"
+1 vez cada. Com um texto de bilhões de palavras e centenas de máquinas, a lógica é
+exatamente a mesma.
 
-## Situações reais
+## Onde o Hadoop é usado
 
-O Hadoop é usado quando o volume de dados é grande demais para uma única máquina:
+O Hadoop aparece onde o volume de dados é grande demais para uma única máquina e
+o resultado não precisa ser instantâneo. É comum para analisar **logs** de
+servidores de empresas com milhões de acessos, para cruzar o histórico de muitos
+usuários em sistemas de **recomendação** e para processar dados **científicos**,
+como os de genômica, astronomia e clima. O HDFS também é usado como **data lake**,
+um repositório central que guarda dados brutos de várias fontes antes de serem
+refinados.
 
-- **Análise de logs:** empresas com milhões de acessos diários processam os logs
-  de servidores para entender comportamento e detectar problemas.
-- **Recomendação:** plataformas de streaming e e-commerce cruzam o histórico de
-  milhões de usuários para sugerir conteúdo ou produtos.
-- **Processamento de dados científicos:** genômica, astronomia e climatologia
-  lidam com conjuntos de dados enormes.
-- **Data lakes:** o HDFS serve de repositório central para dados brutos de várias
-  fontes, antes de serem refinados.
-
-## Aplicações
-
-Entender Hadoop é base para:
-
-- **Engenharia de dados** — construir pipelines que movem e transformam grandes
-  volumes.
-- **Big Data e análise** — o Hadoop é peça central do ecossistema (veja
-  [Big Data](/big-data/)).
-- **Integração com o [Spark](/big-data/spark/)** — é muito comum rodar o Spark
-  usando o HDFS do Hadoop como armazenamento.
+Ele também tem limitações. O processamento é feito em **lotes** (*batch*), então
+não serve para respostas em tempo real. O HDFS é pensado para arquivos grandes e
+funciona mal com muitos arquivos pequenos. E o uso de disco nas etapas
+intermediárias o deixa mais lento que o [Spark](/big-data/spark/), que processa
+principalmente em memória. Por isso é muito comum usar os dois juntos: o HDFS para
+guardar e o Spark para processar.
 
 ## Revisão
 
 - O **Hadoop** processa grandes volumes de dados distribuindo o trabalho por um
   cluster de máquinas comuns, com tolerância a falhas.
-- **HDFS** = armazenamento (quebra arquivos em blocos replicados, modelo
-  NameNode/DataNodes).
-- **MapReduce** = processamento em duas fases (Map gera pares chave-valor; Reduce
-  agrupa e combina).
-- **YARN** = gerenciamento de recursos do cluster.
-- O princípio-chave é **levar o processamento até o dado**, não o contrário.
+- **HDFS** é o armazenamento: quebra arquivos em blocos replicados, com um
+  NameNode (índice) e vários DataNodes (blocos).
+- **MapReduce** é o processamento: a fase Map gera pares chave e valor, o shuffle
+  agrupa por chave e a fase Reduce combina cada grupo.
+- **YARN** gerencia os recursos do cluster.
+- O princípio-chave é **levar o processamento até o dado**, e não o contrário.
 
 ## Exercícios
 
@@ -177,19 +197,30 @@ continuem disponíveis mesmo se uma máquina cair.
 
 </details>
 
-**3.** No exemplo de contar palavras, o que acontece na fase **Map** e o que
-acontece na fase **Reduce**?
+**3.** Qual é a função do NameNode e a dos DataNodes?
 
 <details>
 <summary>Ver resposta</summary>
 
-Na fase **Map**, cada máquina processa o seu pedaço do texto e gera pares
-chave-valor (cada palavra com contagem 1). Na fase **Reduce**, as contagens da
-mesma palavra são agrupadas e somadas, produzindo o total de cada palavra.
+O **NameNode** guarda o índice: sabe o nome de cada arquivo e em quais máquinas
+estão os seus blocos. Os **DataNodes** guardam de fato os blocos de dados.
 
 </details>
 
-**4.** Explique com suas palavras o princípio de "mover o processamento até o
+**4.** No exemplo de contar palavras, o que acontece na fase **Map**, no
+**shuffle** e na fase **Reduce**?
+
+<details>
+<summary>Ver resposta</summary>
+
+Na fase **Map**, cada máquina processa o seu pedaço do texto e gera pares chave e
+valor (cada palavra com valor 1). No **shuffle**, os pares com a mesma palavra são
+agrupados. Na fase **Reduce**, as contagens de cada palavra são somadas,
+produzindo o total.
+
+</details>
+
+**5.** Explique com suas palavras o princípio de "levar o processamento até o
 dado".
 
 <details>
@@ -205,5 +236,8 @@ processamento.
 ## Referências
 
 - [Documentação oficial do Apache Hadoop](https://hadoop.apache.org/docs/stable/)
+- [Apache Hadoop: arquitetura do HDFS](https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-hdfs/HdfsDesign.html)
 - White, T. *Hadoop: The Definitive Guide*. O'Reilly.
-- [Apache Hadoop — HDFS Architecture](https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-hdfs/HdfsDesign.html)
+- Dean, J.; Ghemawat, S. *MapReduce: Simplified Data Processing on Large Clusters*.
+  OSDI, 2004.
+- Ghemawat, S.; Gobioff, H.; Leung, S.-T. *The Google File System*. SOSP, 2003.
