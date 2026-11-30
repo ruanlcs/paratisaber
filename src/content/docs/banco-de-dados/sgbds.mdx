@@ -6,22 +6,37 @@ description: Entenda o que é um SGBD (também escrito SGDB), os principais sist
 import Mermaid from '../../../components/Mermaid.astro';
 
 Um **SGBD (Sistema Gerenciador de Banco de Dados)** é o software que armazena,
-organiza, consulta e protege os dados de um banco de dados. É ele que fica entre
-a aplicação e os dados gravados em disco. Você também pode encontrar a sigla
-escrita como **SGDB**, mas a forma correta é SGBD.
+organiza, consulta e protege os dados de um banco de dados. Ele fica entre a
+aplicação e os dados gravados em disco, e é por meio dele que sites, aplicativos e
+sistemas internos leem e gravam informações sem se preocupar com os detalhes de
+como tudo é guardado. Você também pode encontrar a sigla escrita como **SGDB**,
+mas a forma correta é SGBD.
 
-Se você ainda não viu o conceito de banco de dados, comece por
+Esta página explica o que um SGBD faz, como ele funciona por dentro, quais são os
+principais sistemas do mercado e como escolher entre eles. Se você ainda não viu o
+conceito de banco de dados, comece por
 [Introdução a banco de dados](/banco-de-dados/introducao/).
 
 ## Conceitos fundamentais
 
-- **Banco de dados:** o conjunto de dados organizado (as tabelas e seus registros).
-- **SGBD:** o programa que gerencia esse conjunto. Exemplos: PostgreSQL, MySQL,
-  Oracle, SQL Server, MongoDB.
+### Banco de dados e SGBD
 
-Sem um SGBD, cada aplicação precisaria gravar, buscar e proteger os dados por
-conta própria. O SGBD concentra essas tarefas e oferece, entre outras, as
-seguintes funções:
+O **banco de dados** é o conjunto organizado de dados, como as tabelas de clientes
+e de pedidos de uma loja. O **SGBD** é o programa que gerencia esse conjunto.
+Exemplos de SGBD são PostgreSQL, MySQL, Oracle, SQL Server e MongoDB. No dia a dia
+as duas expressões se misturam, mas a diferença ajuda a entender o papel de cada
+um: os dados são o conteúdo, e o SGBD é quem cuida dele.
+
+### Por que usar um SGBD
+
+Sem um SGBD, cada aplicação precisaria gravar os dados em arquivos e inventar suas
+próprias regras para buscar, proteger e atualizar essas informações. Isso funciona
+para projetos pequenos, mas se torna inviável quando vários usuários acessam os
+dados ao mesmo tempo, quando os dados são importantes demais para se perder e
+quando é preciso garantir que as informações sigam regras. O SGBD concentra essas
+tarefas em um só lugar e as resolve de forma padronizada.
+
+### Funções de um SGBD
 
 | Função | O que faz |
 | --- | --- |
@@ -34,7 +49,7 @@ seguintes funções:
 
 ## Como funciona
 
-De forma simplificada, uma consulta percorre estas etapas:
+De forma simplificada, uma consulta percorre estas etapas dentro do SGBD:
 
 <Mermaid code={`flowchart TD
     A["Aplicação (site, app)"] -->|"consulta SQL"| B
@@ -46,17 +61,21 @@ De forma simplificada, uma consulta percorre estas etapas:
     D -.->|"resultado"| A
 `} />
 
-1. A aplicação envia um pedido, normalmente em **SQL**.
-2. O **processador de consultas** interpreta o pedido e decide a melhor forma de
-   executá-lo.
-3. O **gerenciador de transações** cuida de que o pedido respeite as regras de
-   segurança, integridade e concorrência.
-4. O **gerenciador de armazenamento** lê ou grava os dados nos arquivos em disco.
-5. O resultado volta para a aplicação.
+A aplicação envia um pedido, normalmente escrito em **SQL**. O **processador de
+consultas** interpreta o pedido e decide a melhor forma de executá-lo, por exemplo
+qual índice usar para achar os dados mais rápido. O **gerenciador de transações**
+garante que o pedido respeite as regras de segurança, de integridade e de
+concorrência. O **gerenciador de armazenamento** lê ou grava os dados nos arquivos
+em disco, e o resultado volta para a aplicação.
+
+Uma característica importante do SQL é ser **declarativo**: você diz **o que**
+quer, e não **como** obter. Quem decide o caminho mais eficiente é o SGBD. Por isso
+a mesma consulta pode ser executada de formas diferentes conforme o tamanho dos
+dados e os índices disponíveis.
 
 ## Tipos de SGBD
 
-Os SGBDs se dividem em duas grandes famílias, e cada uma tem exemplos conhecidos.
+Os SGBDs se dividem em duas grandes famílias, cada uma com exemplos conhecidos.
 
 <Mermaid code={`flowchart TD
     R["SGBDs"] --> REL["Relacionais (SQL)"]
@@ -74,9 +93,12 @@ Os SGBDs se dividem em duas grandes famílias, e cada uma tem exemplos conhecido
 
 ### Bancos relacionais (SQL)
 
-Guardam os dados em **tabelas** com linhas e colunas, seguindo a
-[modelagem relacional](/banco-de-dados/modelagem-relacional/). Usam **SQL** como
-linguagem e dão muita ênfase à consistência.
+Os bancos relacionais guardam os dados em **tabelas** com linhas e colunas, que se
+ligam por chaves, como explicado em
+[Modelagem relacional](/banco-de-dados/modelagem-relacional/). Usam **SQL** como
+linguagem e dão muita ênfase à consistência dos dados. Por essas características,
+são a escolha tradicional para sistemas em que errar um dado é grave, como os
+financeiros e os de gestão.
 
 | SGBD | Características |
 | --- | --- |
@@ -88,27 +110,42 @@ linguagem e dão muita ênfase à consistência.
 
 ### Bancos NoSQL
 
-"NoSQL" significa "não apenas SQL". São bancos que não seguem o modelo de
-tabelas, pensados para grande volume, dados variados e crescimento horizontal.
+"NoSQL" significa "não apenas SQL". São bancos que não seguem o modelo de tabelas e
+que foram pensados para grande volume de dados, formatos variados e crescimento
+horizontal, ou seja, adicionando mais máquinas. Existem vários tipos, cada um
+adequado a um uso.
 
-| Tipo | Exemplo | Como guarda os dados |
-| --- | --- | --- |
-| **Documento** | MongoDB | Documentos parecidos com JSON. |
-| **Chave-valor** | Redis | Pares chave e valor, com acesso muito rápido. |
-| **Colunar** | Cassandra | Organizado por colunas, bom para grandes volumes. |
-| **Grafo** | Neo4j | Nós e ligações, focado em relacionamentos. |
+Os bancos de **documentos**, como o MongoDB, guardam cada registro como um
+documento parecido com JSON, o que combina com dados de formato variável. Os bancos
+**chave-valor**, como o Redis, guardam pares de chave e valor com acesso muito
+rápido, e por isso são muito usados como cache. Os bancos **colunares**, como o
+Cassandra, organizam os dados por colunas e lidam bem com volumes enormes. Os
+bancos de **grafos**, como o Neo4j, guardam nós e ligações e facilitam consultas
+sobre relacionamentos, como "amigos de amigos".
 
 :::note[SQL ou NoSQL?]
-Não existe o melhor em geral. O relacional é a escolha natural quando os dados
-são bem estruturados e a consistência é crítica (por exemplo, um sistema
-financeiro). O NoSQL costuma fazer sentido para grande volume, dados com formatos
-variados ou necessidade de escalar com muitas máquinas.
+Não existe o melhor em geral. O relacional é a escolha natural quando os dados são
+bem estruturados e a consistência é crítica. O NoSQL costuma fazer sentido para
+grande volume, dados com formatos variados ou necessidade de escalar com muitas
+máquinas. Muitos bancos NoSQL relaxam algumas garantias em troca de escala, embora
+isso varie de produto para produto.
 :::
+
+### Como escolher
+
+Na prática, a escolha começa pelo tipo de dado e pelo uso. Se os dados são
+tabulares e há regras que não podem ser violadas, o relacional é o caminho mais
+seguro. Se o aplicativo roda em um dispositivo e precisa de um banco simples e
+embutido, o SQLite resolve. Se é preciso responder muito rápido a leituras
+repetidas, um banco chave-valor como cache ajuda. Se o foco são conexões entre
+entidades, vale olhar para um banco de grafos. Em sistemas grandes, é comum
+combinar mais de um tipo, cada um no que faz melhor.
 
 ## A linguagem SQL
 
-**SQL (Structured Query Language)** é a linguagem dos bancos relacionais. Ela se
-divide em grupos conforme a finalidade:
+**SQL (Structured Query Language)** é a linguagem padrão dos bancos relacionais.
+Seus comandos se dividem em grupos conforme a finalidade, o que ajuda a entender o
+que cada um faz:
 
 | Sigla | Nome | Para quê | Comandos |
 | --- | --- | --- | --- |
@@ -120,7 +157,8 @@ divide em grupos conforme a finalidade:
 
 ### Exemplo com código
 
-Criar uma tabela (DDL), inserir dados (DML) e consultar (DQL):
+O código abaixo cria uma tabela (DDL), insere um registro (DML) e consulta o
+resultado (DQL):
 
 ```sql
 CREATE TABLE cliente (
@@ -137,7 +175,9 @@ FROM cliente
 WHERE id = 1;
 ```
 
-O resultado da consulta:
+O `CREATE TABLE` define as colunas e seus tipos. O `INSERT` grava uma linha. O
+`SELECT` pede apenas as colunas `nome` e `email` dos registros em que `id` vale 1.
+O resultado é:
 
 | nome | email |
 | --- | --- |
@@ -145,20 +185,24 @@ O resultado da consulta:
 
 ## Propriedades ACID
 
-Em bancos relacionais, as transações seguem as propriedades **ACID**, que
-garantem confiabilidade:
+Em bancos relacionais, as **transações** seguem as propriedades **ACID**. Uma
+transação é um conjunto de operações tratado como uma unidade. As quatro
+propriedades garantem que os dados continuem confiáveis mesmo com falhas e com
+muitos usuários ao mesmo tempo:
 
-- **A, Atomicidade:** a transação acontece por completo ou não acontece.
-- **C, Consistência:** o banco passa de um estado válido para outro estado válido.
-- **I, Isolamento:** transações simultâneas não interferem umas nas outras.
-- **D, Durabilidade:** depois de confirmada, a mudança permanece mesmo após uma
-  falha.
+- **Atomicidade:** a transação acontece por completo ou não acontece. Não existe
+  meio-termo.
+- **Consistência:** o banco passa de um estado válido para outro estado válido,
+  respeitando as regras definidas.
+- **Isolamento:** transações simultâneas não interferem umas nas outras.
+- **Durabilidade:** depois de confirmada, a mudança permanece mesmo após uma falha,
+  como uma queda de energia.
 
 ### Exemplo: transferência entre contas
 
-Transferir R$ 100 da conta 1 para a conta 2 exige duas operações. Se só uma
-delas fosse feita, o dinheiro sumiria ou apareceria do nada. Por isso as duas
-ficam dentro de uma **transação**:
+Transferir R$ 100 da conta 1 para a conta 2 exige duas operações: tirar o dinheiro
+de uma conta e colocá-lo na outra. Se só uma delas fosse feita, o dinheiro sumiria
+ou apareceria do nada. Por isso as duas ficam dentro de uma transação:
 
 ```sql
 BEGIN;
@@ -167,7 +211,8 @@ UPDATE conta SET saldo = saldo + 100 WHERE id = 2;
 COMMIT;
 ```
 
-Se algo falhar no meio do caminho, o `ROLLBACK` desfaz tudo:
+O `COMMIT` confirma as duas operações juntas. Se algo falhar no meio do caminho, o
+`ROLLBACK` desfaz tudo, e as duas contas voltam ao valor que tinham:
 
 <Mermaid code={`flowchart TD
     S["Início da transferência"] --> D["Debita 100 da conta 1"]
@@ -178,32 +223,25 @@ Se algo falhar no meio do caminho, o `ROLLBACK` desfaz tudo:
 `} />
 
 :::note
-Em alguns SGBDs, o comando que inicia a transação é `START TRANSACTION` em vez
-de `BEGIN`. A ideia é a mesma.
+Em alguns SGBDs, o comando que inicia a transação é `START TRANSACTION` em vez de
+`BEGIN`. A ideia é a mesma.
 :::
 
-## Situações reais
+## Onde os SGBDs aparecem
 
-- **Aplicativo de banco:** saldos e transferências usam um banco relacional, onde
-  a atomicidade é indispensável.
-- **Aplicativos de celular:** é comum guardar dados locais em um banco leve, como
-  o SQLite.
-- **Sites com muitos acessos:** é comum combinar um banco relacional para os dados
-  principais e um banco chave-valor, como o Redis, para respostas rápidas.
-- **Redes de relacionamentos:** bancos de grafos, como o Neo4j, facilitam
-  consultas sobre quem se conecta a quem.
+Em **aplicativos de banco**, saldos e transferências ficam em um banco relacional,
+onde a atomicidade é indispensável. Em **aplicativos de celular**, é comum guardar
+dados locais em um banco leve, como o SQLite. Em **sites com muitos acessos**, é
+frequente combinar um banco relacional para os dados principais com um banco
+chave-valor, como o Redis, para respostas rápidas. Em **redes de relacionamentos**,
+bancos de grafos como o Neo4j facilitam consultas sobre quem se conecta a quem.
 
-## Aplicações
-
-Conhecer os SGBDs é útil para:
-
-- **Desenvolvimento de sistemas:** escolher onde e como guardar os dados.
-- **Administração de banco de dados (DBA):** cuidar de desempenho, backup e
-  segurança.
-- **Análise de dados e BI:** extrair dados para análise (veja
-  [BI e Data Warehouse](/bi-dw/)).
-- **Big Data:** conhecer os limites do banco relacional ajuda a entender quando
-  entram tecnologias como o [Hadoop](/big-data/hadoop/).
+Conhecer os SGBDs é útil para quem desenvolve sistemas e precisa decidir onde
+guardar os dados, para quem administra bancos e cuida de desempenho, backup e
+segurança, e para quem trabalha com análise de dados e BI, já que os dados
+analisados vêm de bancos (veja [BI e Data Warehouse](/bi-dw/)). Entender os limites
+do banco relacional também ajuda a perceber quando entram tecnologias como o
+[Hadoop](/big-data/hadoop/).
 
 ## Revisão
 
@@ -268,6 +306,16 @@ falhar, o `ROLLBACK` desfaz as operações.
 
 Relacionais: PostgreSQL, MySQL, Oracle, SQL Server, SQLite. NoSQL: MongoDB
 (documento), Redis (chave-valor), Cassandra (colunar), Neo4j (grafo).
+
+</details>
+
+**6.** O que significa dizer que o SQL é declarativo?
+
+<details>
+<summary>Ver resposta</summary>
+
+Significa que você diz **o que** quer obter, e não **como** obter. O SGBD é quem
+decide a forma mais eficiente de executar a consulta.
 
 </details>
 
