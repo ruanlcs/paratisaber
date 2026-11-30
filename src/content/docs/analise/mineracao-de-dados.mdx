@@ -1,0 +1,304 @@
+---
+title: "Mineração de dados: o que é, processo KDD e tarefas"
+description: "Entenda o que é mineração de dados (data mining), as etapas do processo KDD e as principais tarefas: classificação, regressão, agrupamento e associação, com exemplos e exercícios."
+---
+
+import Mermaid from '../../../components/Mermaid.astro';
+
+**Mineração de dados** (*data mining*) é o conjunto de técnicas usadas para
+descobrir **padrões, relações e conhecimento úteis** em grandes volumes de dados.
+Em vez de partir de uma pergunta pronta, a mineração examina os dados em busca de
+regularidades que ninguém havia notado, como grupos de clientes parecidos ou
+produtos que costumam ser comprados juntos.
+
+O interesse pela área cresceu junto com a quantidade de dados que as organizações
+guardam. Sistemas de venda, sites, aplicativos e sensores registram milhões de
+eventos por dia, e nenhuma pessoa consegue olhar tudo isso à mão. A mineração
+combina estatística, aprendizado de máquina e bancos de dados para fazer esse
+trabalho de forma automática e transformar o resultado em algo que ajude a
+tomar decisões.
+
+## Conceitos fundamentais
+
+### Consulta comum x mineração
+
+Uma consulta responde a uma pergunta que você já sabe fazer, como "quantos pedidos
+foram feitos em março?". O resultado é um número ou uma lista, e a resposta já
+estava, de certa forma, guardada nos dados.
+
+A mineração procura o que você ainda não sabe perguntar: quais perfis de cliente
+existem, que produtos se vendem juntos, quais transações fogem do comportamento
+normal. Por isso o resultado costuma ser um **modelo** ou uma **regra**, e não
+apenas uma lista de registros.
+
+### Tarefas preditivas e descritivas
+
+As tarefas de mineração se dividem em dois grupos. As **preditivas** usam dados do
+passado, em que o resultado já é conhecido, para prever um resultado desconhecido:
+se um cliente vai cancelar um serviço ou quanto vai custar um imóvel. As
+**descritivas** não têm uma resposta conhecida de antemão. Elas descrevem a
+estrutura dos dados, como os grupos que se formam naturalmente ou as combinações de
+itens que aparecem com frequência.
+
+<Mermaid code={`flowchart TD
+    T["Tarefas de mineração"] --> P["Preditivas"]
+    T --> D["Descritivas"]
+    P --> C["Classificação"]
+    P --> R["Regressão"]
+    D --> A["Agrupamento (clustering)"]
+    D --> S["Associação"]
+`} />
+
+## Como funciona: o processo KDD
+
+A mineração raramente começa com os algoritmos. Ela faz parte de um processo maior
+chamado **KDD (Knowledge Discovery in Databases)**, ou descoberta de conhecimento
+em bancos de dados. O KDD organiza o trabalho em cinco etapas, que se repetem
+sempre que o resultado não é satisfatório:
+
+<Mermaid code={`flowchart LR
+    B["Dados brutos"] --> S["1. Seleção"]
+    S --> P["2. Pré-processamento"]
+    P --> T["3. Transformação"]
+    T --> M["4. Mineração"]
+    M --> I["5. Interpretação e avaliação"]
+    I --> K["Conhecimento"]
+    I -.->|"resultado ruim: volta e ajusta"| S
+`} />
+
+**1. Seleção.** Nem todos os dados disponíveis servem ao problema. Nesta etapa
+define-se o que se quer descobrir e escolhem-se as fontes, as tabelas e os períodos
+relevantes. Dados demais atrapalham, e dados de menos escondem o padrão.
+
+**2. Pré-processamento.** Dados reais têm problemas: valores faltando, registros
+duplicados, erros de digitação e valores muito fora do normal, chamados *outliers*.
+Se isso não for tratado, o algoritmo aprende com dados ruins e produz resultados
+ruins. Costuma ser a etapa que mais consome tempo em um projeto.
+
+**3. Transformação.** Os dados são preparados no formato que o algoritmo exige. Isso
+pode incluir juntar tabelas, criar novos atributos a partir dos existentes,
+colocar valores numéricos na mesma escala (normalização) ou agrupar números em
+faixas, como transformar idades em faixas etárias.
+
+**4. Mineração.** Escolhe-se a tarefa (classificação, agrupamento, associação) e o
+algoritmo adequado, e executa-se sobre os dados já preparados. Nas tarefas
+preditivas, costuma-se separar uma parte dos dados para treinar o modelo e outra
+parte para testá-lo em dados que ele não viu.
+
+**5. Interpretação e avaliação.** Os padrões encontrados precisam ser conferidos.
+Alguns são óbvios, outros são coincidência estatística e outros são realmente
+úteis. Especialistas da área ajudam a julgar o que faz sentido. Se o resultado não
+serve, o processo volta a uma etapa anterior.
+
+:::note
+A mineração de dados é só **uma etapa** do KDD, embora os dois termos sejam usados
+como sinônimos com frequência. O KDD é o processo completo, do dado bruto ao
+conhecimento.
+:::
+
+Outro modelo de processo muito usado no mercado é o **CRISP-DM**. Ele tem seis
+fases: entendimento do negócio, entendimento dos dados, preparação dos dados,
+modelagem, avaliação e implantação. A ideia é a mesma do KDD, com mais ênfase em
+começar pelo problema de negócio e em colocar o modelo em uso no final.
+
+## As principais tarefas
+
+| Tarefa | O que faz | Exemplo |
+| --- | --- | --- |
+| **Classificação** | Prever uma categoria | Um e-mail é spam ou não? |
+| **Regressão** | Prever um valor numérico | Qual será o preço de um imóvel? |
+| **Agrupamento (clustering)** | Juntar itens parecidos, sem categorias prévias | Separar clientes em perfis |
+| **Associação** | Encontrar itens que aparecem juntos | Quem compra pão também compra manteiga |
+
+### Classificação
+
+A classificação atribui cada registro a uma categoria conhecida. O algoritmo é
+treinado com exemplos que já têm a categoria correta, como e-mails marcados como
+spam ou não spam, e aprende a reconhecer o que distingue uma categoria da outra.
+Depois, passa a classificar registros novos. Árvores de decisão e regressão
+logística são técnicas comuns.
+
+### Regressão
+
+A regressão é parecida com a classificação, mas o resultado é um **número**, e não
+uma categoria. Serve para prever preço, demanda, tempo de entrega ou temperatura. O
+modelo também aprende com exemplos de resultado conhecido.
+
+### Agrupamento
+
+O agrupamento (*clustering*) organiza os registros em grupos de itens parecidos,
+sem categorias definidas de antemão. O algoritmo K-means é um exemplo conhecido. O
+algoritmo forma os grupos, mas não diz o que cada um significa: cabe a quem analisa
+interpretar, por exemplo, que um grupo reúne clientes que compram pouco e com
+frequência, e outro reúne clientes que compram raramente, mas gastam muito.
+
+### Associação
+
+A associação encontra itens ou eventos que costumam ocorrer juntos. É muito usada
+na análise de **cesta de compras**, para entender quais produtos são comprados na
+mesma ida ao mercado, e o resultado vem em forma de regras do tipo "quem compra A
+também compra B".
+
+## Exemplo: regras de associação
+
+Considere cinco compras em uma padaria:
+
+| Compra | Itens |
+| --- | --- |
+| 1 | pão, manteiga |
+| 2 | pão, manteiga, leite |
+| 3 | pão, manteiga |
+| 4 | leite |
+| 5 | pão, leite |
+
+Queremos avaliar a regra "quem compra **pão** também compra **manteiga**". Três
+medidas ajudam nisso.
+
+O **suporte** mostra em que fração das compras os dois itens aparecem juntos. Pão e
+manteiga estão juntos nas compras 1, 2 e 3, ou seja, em 3 de 5, o que dá **60%**.
+
+A **confiança** mostra, entre as compras que têm pão, quantas também têm manteiga.
+O pão está nas compras 1, 2, 3 e 5, que são 4 compras. Em 3 delas há manteiga, então
+a confiança é 3 de 4, ou **75%**.
+
+O **lift** compara a confiança com o que se esperaria ao acaso. A manteiga aparece
+em 3 de 5 compras (60%). Dividindo 75% por 60%, o lift é **1,25**. Um valor acima
+de 1 indica que os itens aparecem juntos mais do que o acaso explicaria. Um valor
+próximo de 1 indica que não há relação, e abaixo de 1 indica que um item tende a
+afastar o outro.
+
+Note que a confiança não é simétrica. A regra inversa, "quem compra manteiga também
+compra pão", tem confiança de 100%, porque as 3 compras com manteiga têm pão. E
+lembre que são só cinco compras: em dados reais, essas medidas são calculadas sobre
+milhares ou milhões de registros.
+
+## Exemplo com código: classificação
+
+O código abaixo treina uma árvore de decisão com a biblioteca scikit-learn. Os dados
+são inventados e muito pequenos, só para mostrar a ideia. O modelo aprende, a
+partir de clientes que compraram ou não, a prever a compra de um cliente novo.
+
+```python
+from sklearn.tree import DecisionTreeClassifier
+
+# Cada cliente: [idade, renda mensal em milhares de reais]
+X = [[25, 2], [30, 3], [45, 8], [50, 9], [23, 1], [41, 7]]
+# Resultado conhecido: 0 = não comprou, 1 = comprou
+y = [0, 0, 1, 1, 0, 1]
+
+modelo = DecisionTreeClassifier(random_state=0)
+modelo.fit(X, y)               # aprende com os dados conhecidos
+
+print(modelo.predict([[48, 8]]))   # cliente novo: [1] (provavelmente compra)
+```
+
+A variável `X` guarda os atributos de cada cliente e `y` guarda o resultado
+conhecido de cada um. O método `fit` treina o modelo, e o `predict` usa o modelo
+treinado para classificar um cliente que ele nunca viu. Para executar, instale a
+biblioteca com `pip install scikit-learn`. O treinamento de modelos é aprofundado
+em [Machine Learning](/machine-learning/).
+
+## Onde a mineração de dados é usada
+
+Nos **bancos e operadoras de cartão**, a mineração ajuda a identificar transações
+com padrão suspeito e combater fraudes. No **varejo**, a análise de cesta de compras
+orienta a organização das prateleiras e a criação de promoções combinadas. Em
+**telecomunicações e serviços por assinatura**, modelos preveem quais clientes
+tendem a cancelar, o que permite agir antes da perda. Na **saúde**, a mineração
+apoia a identificação de grupos de pacientes com características semelhantes. Em
+plataformas de **filmes, músicas e compras**, os padrões de consumo alimentam os
+sistemas de recomendação.
+
+Em todos os casos, a mineração é um meio, e não um fim: ela produz padrões que
+precisam ser interpretados e transformados em decisões. Também é a base de boa parte
+do [Machine Learning](/machine-learning/). A mineração costuma focar em
+**descobrir padrões** nos dados existentes, enquanto o aprendizado de máquina foca
+em **criar modelos** que funcionem bem com dados novos.
+
+:::caution[Cuidados]
+Minerar dados pessoais exige atenção à privacidade e à **LGPD**. Além disso, os
+modelos podem reproduzir vieses presentes nos dados, e um padrão encontrado indica
+uma relação, mas não prova que uma coisa causa a outra. Veja
+[Governança de dados](/analise/governanca-de-dados/) e
+[Fluência em dados](/analise/fluencia-de-dados/).
+:::
+
+## Revisão
+
+- **Mineração de dados** é descobrir padrões úteis em grandes volumes de dados.
+- As tarefas se dividem em **preditivas** (classificação e regressão) e
+  **descritivas** (agrupamento e associação).
+- O **KDD** é o processo completo: seleção, pré-processamento, transformação,
+  mineração e interpretação. A mineração é só a quarta etapa.
+- Em regras de associação, **suporte**, **confiança** e **lift** medem a força de
+  uma regra.
+- Dados pessoais exigem cuidado com privacidade, LGPD e vieses.
+
+## Exercícios
+
+Tente responder antes de abrir o gabarito.
+
+**1.** Qual a diferença entre KDD e mineração de dados?
+
+<details>
+<summary>Ver resposta</summary>
+
+O **KDD** é o processo completo de descoberta de conhecimento (seleção,
+pré-processamento, transformação, mineração e interpretação). A **mineração de
+dados** é uma das etapas desse processo: a que aplica os algoritmos para extrair
+padrões.
+
+</details>
+
+**2.** Classifique cada tarefa como preditiva ou descritiva: classificação,
+regressão, agrupamento e associação.
+
+<details>
+<summary>Ver resposta</summary>
+
+**Preditivas:** classificação e regressão. **Descritivas:** agrupamento e
+associação.
+
+</details>
+
+**3.** Qual tarefa é adequada para cada problema? (a) Prever o valor de venda de um
+imóvel. (b) Separar clientes em perfis, sem categorias prévias. (c) Decidir se um
+e-mail é spam.
+
+<details>
+<summary>Ver resposta</summary>
+
+(a) **Regressão**, pois o resultado é um valor numérico. (b) **Agrupamento**
+(clustering), pois não há categorias prévias. (c) **Classificação**, pois o
+resultado é uma categoria (spam ou não).
+
+</details>
+
+**4.** Na tabela de compras da padaria, qual é o suporte do par "leite e manteiga"?
+
+<details>
+<summary>Ver resposta</summary>
+
+Leite e manteiga aparecem juntos apenas na compra 2, ou seja, em 1 de 5 compras, o
+que dá **20%**.
+
+</details>
+
+**5.** O que significa um lift maior que 1 em uma regra de associação?
+
+<details>
+<summary>Ver resposta</summary>
+
+Significa que os itens aparecem juntos **mais do que seria esperado ao acaso**,
+ou seja, há uma associação positiva entre eles.
+
+</details>
+
+## Referências
+
+- Fayyad, U.; Piatetsky-Shapiro, G.; Smyth, P. *From Data Mining to Knowledge
+  Discovery in Databases*. AI Magazine, v. 17, n. 3, 1996.
+- Han, J.; Kamber, M.; Pei, J. *Data Mining: Concepts and Techniques*. Morgan
+  Kaufmann.
+- Tan, P.-N.; Steinbach, M.; Kumar, V. *Introdução ao Data Mining*. Ciência Moderna.
+- [Documentação do scikit-learn](https://scikit-learn.org/stable/)
