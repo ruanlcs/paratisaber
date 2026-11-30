@@ -1,0 +1,520 @@
+---
+title: "Lógica de programação: o que é e como aprender, com exemplos"
+description: Aprenda lógica de programação do zero, com algoritmos, variáveis, operadores, condicionais, laços, vetores e funções, além de fluxograma, teste de mesa e exercícios resolvidos.
+---
+
+import Mermaid from '../../../components/Mermaid.astro';
+
+A **lógica de programação** é a base comum a todas as linguagens. Antes de
+aprender a sintaxe de Python, Java ou qualquer outra, é preciso saber
+**organizar o raciocínio** para resolver um problema passo a passo. Essa
+organização é o que chamamos de **algoritmo**.
+
+:::note[Objetivos e pré-requisitos]
+**Pré-requisito:** nenhum. Basta saber fazer contas simples.
+
+**Ao final desta página você será capaz de:**
+- escrever um algoritmo com entrada, processamento e saída;
+- usar variáveis, operadores, condicionais e laços;
+- percorrer vetores e criar funções;
+- fazer um teste de mesa para conferir o que o algoritmo realmente faz.
+:::
+
+## Conceitos fundamentais
+
+### O que é um algoritmo
+
+Um **algoritmo** é uma sequência finita e ordenada de passos que resolve um
+problema. Ele tem começo, meio e fim, e cada passo deve ser claro e sem
+ambiguidade.
+
+Uma receita de bolo é um algoritmo: lista os ingredientes (entrada), descreve os
+passos na ordem certa (processamento) e entrega o bolo pronto (saída).
+
+### Entrada, processamento e saída
+
+Quase todo algoritmo segue essa estrutura:
+
+- **Entrada:** os dados que o programa recebe (por exemplo, três notas).
+- **Processamento:** o que o programa faz com esses dados (calcular a média).
+- **Saída:** o resultado entregue (a média e a situação do aluno).
+
+### Pseudocódigo usado neste site
+
+Para ensinar a lógica sem depender de uma linguagem, usamos **pseudocódigo**: um
+texto em português com comandos simples.
+
+| Comando | Função |
+| --- | --- |
+| `leia x` | recebe um valor e guarda em `x` |
+| `escreva x` | mostra um valor |
+| `x = 5` | guarda o valor 5 em `x` (atribuição) |
+| `//` | comentário, ignorado pelo algoritmo |
+
+Nomes de variáveis ficam sem acento e sem espaço (`media`, `nota1`).
+
+### Fluxograma
+
+O **fluxograma** representa o algoritmo com desenhos. O losango é uma decisão e
+as setas mostram o caminho. Este é o algoritmo do exemplo da média:
+
+<Mermaid code={`flowchart TD
+    I(["Início"]) --> L["Ler nota1, nota2 e nota3"]
+    L --> M["media = (nota1 + nota2 + nota3) / 3"]
+    M --> D{"media maior ou igual a 7?"}
+    D -->|"Sim"| A["Escrever Aprovado"]
+    D -->|"Não"| R["Escrever Reprovado"]
+    A --> F(["Fim"])
+    R --> F
+`} />
+
+Em pseudocódigo, o mesmo algoritmo fica assim:
+
+```text
+algoritmo "media do aluno"
+    leia nota1, nota2, nota3
+    media = (nota1 + nota2 + nota3) / 3
+    escreva "Média:", media
+    se media >= 7 então
+        escreva "Aprovado"
+    senão
+        escreva "Reprovado"
+    fim se
+fim algoritmo
+```
+
+## Variáveis e tipos de dados
+
+Uma **variável** é um espaço na memória, com um nome, que guarda um valor que
+pode mudar durante a execução do programa.
+
+```text
+idade = 25
+nome = "Ana"
+preco = 19.90
+ativo = verdadeiro
+```
+
+Os **tipos de dados** mais comuns são:
+
+| Tipo | Guarda | Exemplo |
+| --- | --- | --- |
+| Inteiro | Números sem casas decimais | `10`, `-3` |
+| Real | Números com casas decimais | `3.14`, `19.90` |
+| Texto | Sequência de caracteres | `"Ana"`, `"TI"` |
+| Booleano | Verdadeiro ou falso | `verdadeiro`, `falso` |
+
+## Operadores
+
+### Aritméticos
+
+| Operador | Operação |
+| --- | --- |
+| `+` | Soma |
+| `-` | Subtração |
+| `*` | Multiplicação |
+| `/` | Divisão (neste pseudocódigo, resulta em número real: `30 / 4` dá `7.5`) |
+| `%` | Resto da divisão (módulo) |
+
+### Relacionais
+
+Comparam valores e resultam em verdadeiro ou falso: `>`, `<`, `>=`, `<=`, `==`
+(igual) e `!=` (diferente).
+
+:::caution
+`=` **atribui** um valor (`x = 5`). `==` **compara** dois valores (`x == 5`).
+Confundir os dois é um dos erros mais comuns de quem está começando.
+:::
+
+### Lógicos
+
+Combinam condições: `E`, `OU` e `NÃO`.
+
+| A | B | A E B | A OU B |
+| --- | --- | --- | --- |
+| verdadeiro | verdadeiro | verdadeiro | verdadeiro |
+| verdadeiro | falso | falso | verdadeiro |
+| falso | verdadeiro | falso | verdadeiro |
+| falso | falso | falso | falso |
+
+`NÃO` inverte o valor: `NÃO verdadeiro` resulta em `falso`, e `NÃO falso`
+resulta em `verdadeiro`.
+
+## Estruturas de decisão
+
+Permitem que o programa **escolha** um caminho conforme uma condição.
+
+### Se e senão
+
+```text
+se idade >= 18 então
+    escreva "Maior de idade"
+senão
+    escreva "Menor de idade"
+fim se
+```
+
+A condição resulta em verdadeiro ou falso, e o programa executa só o bloco
+correspondente.
+
+**Exemplo: par ou ímpar.** O operador `%` dá o resto da divisão. Se o resto da
+divisão por 2 é zero, o número é par.
+
+```text
+leia numero
+se numero % 2 == 0 então
+    escreva "Par"
+senão
+    escreva "Ímpar"
+fim se
+```
+
+### Decisão encadeada (senão se)
+
+Quando há mais de dois caminhos, encadeamos condições com `senão se`. O programa
+testa as condições em ordem e executa **só o primeiro bloco verdadeiro**.
+
+```text
+leia media
+se media >= 7 então
+    escreva "Aprovado"
+senão se media >= 5 então
+    escreva "Recuperação"
+senão
+    escreva "Reprovado"
+fim se
+```
+
+### Condições compostas
+
+Use `E` e `OU` para combinar condições na mesma decisão.
+
+```text
+leia idade, possui_documento
+se idade >= 18 E possui_documento == verdadeiro então
+    escreva "Entrada liberada"
+senão
+    escreva "Entrada negada"
+fim se
+```
+
+### Escolha e caso
+
+Quando uma variável é comparada com vários valores fixos, `escolha` deixa o
+código mais limpo que vários `senão se`.
+
+```text
+leia dia   // 1 a 3, para o exemplo
+escolha dia
+    caso 1: escreva "Domingo"
+    caso 2: escreva "Segunda"
+    caso 3: escreva "Terça"
+    outrocaso: escreva "Outro dia"
+fim escolha
+```
+
+O `outrocaso` trata qualquer valor que não bateu com os casos anteriores.
+
+## Estruturas de repetição
+
+Permitem **repetir** um bloco várias vezes, sem reescrevê-lo.
+
+### Enquanto
+
+Repete **enquanto a condição for verdadeira**. É a escolha certa quando não se
+sabe quantas vezes vai repetir.
+
+```text
+contador = 1
+enquanto contador <= 5 faça
+    escreva contador
+    contador = contador + 1
+fim enquanto
+```
+
+<Mermaid code={`flowchart TD
+    I(["Início"]) --> C["contador = 1"]
+    C --> T{"contador menor ou igual a 5?"}
+    T -->|"Sim"| E["Escrever contador"]
+    E --> S["contador = contador + 1"]
+    S --> T
+    T -->|"Não"| F(["Fim"])
+`} />
+
+### Para
+
+Repete um **número conhecido de vezes**.
+
+```text
+para i de 1 até 5 faça
+    escreva i
+fim para
+```
+
+### Teste de mesa
+
+O **teste de mesa** é acompanhar o algoritmo à mão, passo a passo, anotando o
+valor das variáveis em uma tabela. É a melhor forma de descobrir o que o código
+realmente faz. Para o laço `enquanto` acima:
+
+| Passo | contador | Condição `contador <= 5` | Saída |
+| ---: | ---: | --- | --- |
+| 1 | 1 | verdadeira | 1 |
+| 2 | 2 | verdadeira | 2 |
+| 3 | 3 | verdadeira | 3 |
+| 4 | 4 | verdadeira | 4 |
+| 5 | 5 | verdadeira | 5 |
+| 6 | 6 | falsa | (laço termina) |
+
+## Vetores e matrizes
+
+- **Vetor:** uma lista de valores sob um mesmo nome, acessados pela posição
+  (índice). Ex: `notas[0]`, `notas[1]`.
+- **Matriz:** um vetor de duas dimensões, como uma tabela com linhas e colunas.
+
+:::caution
+Em quase todas as linguagens, o **primeiro índice é 0**. Um vetor com 4
+elementos tem os índices 0, 1, 2 e 3.
+:::
+
+**Exemplo: somar os valores de um vetor.**
+
+```text
+notas = [8, 6, 9, 7]
+soma = 0
+para i de 0 até 3 faça
+    soma = soma + notas[i]
+fim para
+escreva "Média:", soma / 4
+```
+
+Teste de mesa:
+
+| i | notas[i] | soma |
+| ---: | ---: | ---: |
+| (início) | | 0 |
+| 0 | 8 | 8 |
+| 1 | 6 | 14 |
+| 2 | 9 | 23 |
+| 3 | 7 | 30 |
+
+Saída: `30 / 4 = 7.5`.
+
+## Funções
+
+Uma **função** é um bloco de código com nome que executa uma tarefa e pode ser
+reutilizado. Ela divide um problema grande em partes menores (modularização).
+
+```text
+função somar(a, b)
+    retorne a + b
+fim função
+
+resultado = somar(7, 3)   // resultado = 10
+```
+
+## Erros comuns
+
+- **Confundir `=` com `==`:** o primeiro atribui, o segundo compara.
+- **Laço infinito:** esquecer de alterar a variável da condição. Em um
+  `enquanto contador <= 5`, sem o `contador = contador + 1`, o laço nunca termina.
+- **Variável sem inicializar:** fazer `soma = soma + i` sem antes definir
+  `soma = 0`.
+- **Erro de um (off-by-one):** num vetor de 4 elementos, usar `para i de 0 até 4`
+  tenta acessar `notas[4]`, que não existe.
+
+## Situações reais
+
+A lógica de programação aparece em qualquer sistema:
+
+- **Login:** se a senha está correta **E** as tentativas são menores que 3,
+  libera o acesso. Caso contrário, bloqueia.
+- **Cálculo de frete:** decisão encadeada por faixa de peso ou de distância.
+- **Boletim escolar:** repetição sobre os alunos, média por vetor de notas e
+  decisão de aprovação.
+- **Caixa eletrônico:** repetir o menu enquanto o usuário não escolher sair.
+
+## Aplicações
+
+- **Aprender qualquer linguagem:** a lógica é a mesma, muda só a sintaxe.
+- **Automação de tarefas:** transformar uma rotina repetitiva em um programa.
+- **Análise de dados:** ao trabalhar com [Python](/programacao/python/) ou
+  [R](/programacao/r/), os mesmos laços e condicionais se aplicam.
+- **Provas e entrevistas:** muitas avaliações de TI testam raciocínio lógico.
+
+## Revisão
+
+- **Algoritmo** é uma sequência finita e ordenada de passos que resolve um
+  problema, com entrada, processamento e saída.
+- **Variáveis** guardam valores. `=` atribui e `==` compara.
+- **Condicionais** (`se`, `senão se`, `escolha`) escolhem um caminho.
+- **Laços** (`enquanto`, `para`) repetem blocos. Cuide da condição de parada.
+- **Vetores** agrupam valores por índice, começando em 0.
+- **Funções** reaproveitam código e dividem o problema.
+- O **teste de mesa** confere o que o algoritmo faz, passo a passo.
+
+## Exercícios
+
+Tente resolver antes de abrir a resposta.
+
+**1.** Leia dois números e escreva o maior.
+
+<details>
+<summary>Ver resposta</summary>
+
+```text
+leia a, b
+se a > b então
+    escreva a
+senão
+    escreva b
+fim se
+```
+
+Se os dois forem iguais, o `senão` escreve `b`, que tem o mesmo valor. O
+resultado está correto, mas vale pensar nesse caso de borda.
+
+</details>
+
+**2.** Leia a idade e classifique: criança (até 11), adolescente (12 a 17),
+adulto (18 a 59) e idoso (60 ou mais).
+
+<details>
+<summary>Ver resposta</summary>
+
+```text
+leia idade
+se idade <= 11 então
+    escreva "Criança"
+senão se idade <= 17 então
+    escreva "Adolescente"
+senão se idade <= 59 então
+    escreva "Adulto"
+senão
+    escreva "Idoso"
+fim se
+```
+
+Cada condição só precisa do limite superior, porque as faixas anteriores já
+foram descartadas. Escrever `idade >= 12 E idade <= 17` também funciona, mas é
+redundante.
+
+</details>
+
+**3.** Escreva os números de 1 a 10 e some todos.
+
+<details>
+<summary>Ver resposta</summary>
+
+```text
+soma = 0
+para i de 1 até 10 faça
+    escreva i
+    soma = soma + i
+fim para
+escreva "Soma:", soma
+```
+
+`soma` precisa começar em 0 antes do laço. O resultado esperado é 55.
+
+</details>
+
+**4.** Leia números até o usuário digitar 0 e escreva quantos foram digitados,
+sem contar o 0.
+
+<details>
+<summary>Ver resposta</summary>
+
+```text
+quantidade = 0
+leia numero
+enquanto numero != 0 faça
+    quantidade = quantidade + 1
+    leia numero
+fim enquanto
+escreva quantidade
+```
+
+A primeira leitura fica antes do laço e a segunda dentro dele. Sem a leitura
+dentro do laço, `numero` nunca mudaria e o laço seria infinito.
+
+</details>
+
+**5.** Dado o vetor `[4, 9, 2, 7]`, encontre o maior valor.
+
+<details>
+<summary>Ver resposta</summary>
+
+```text
+v = [4, 9, 2, 7]
+maior = v[0]
+para i de 1 até 3 faça
+    se v[i] > maior então
+        maior = v[i]
+    fim se
+fim para
+escreva maior
+```
+
+Começar `maior` com `v[0]` funciona para qualquer valor, inclusive negativos.
+Começar com 0 falharia num vetor só de negativos. Resultado: 9.
+
+</details>
+
+**6.** Crie uma função `ehPar(n)` que retorna verdadeiro se `n` for par e use-a
+para classificar 5 números lidos.
+
+<details>
+<summary>Ver resposta</summary>
+
+```text
+função ehPar(n)
+    retorne n % 2 == 0
+fim função
+
+para i de 1 até 5 faça
+    leia x
+    se ehPar(x) então
+        escreva x, " é par"
+    senão
+        escreva x, " é ímpar"
+    fim se
+fim para
+```
+
+A função devolve o resultado da comparação diretamente, sem `se`. A chamada
+`ehPar(x)` já é um valor verdadeiro ou falso.
+
+</details>
+
+**7.** Faça o teste de mesa do algoritmo abaixo e diga o que ele escreve.
+
+```text
+x = 1
+enquanto x < 20 faça
+    x = x * 2
+fim enquanto
+escreva x
+```
+
+<details>
+<summary>Ver resposta</summary>
+
+`x` assume os valores 1, 2, 4, 8, 16 e 32. Com `x = 16`, a condição `x < 20`
+ainda é verdadeira, então `x` dobra para 32. Aí a condição falha e o laço
+termina. Saída: `32`.
+
+</details>
+
+## Referências
+
+- Forbellone, A. L. V.; Eberspächer, H. F. *Lógica de programação: a construção
+  de algoritmos e estruturas de dados*. Pearson.
+- Cormen, T. H. et al. *Algoritmos: teoria e prática*. Elsevier.
+- [Tutorial oficial de Python](https://docs.python.org/pt-br/3/tutorial/)
+
+## Próximos passos
+
+Com a lógica entendida, o próximo passo é aplicá-la em uma linguagem real.
+Comece por [Python](/programacao/python/), que tem sintaxe simples e é ótima para
+quem está começando.
