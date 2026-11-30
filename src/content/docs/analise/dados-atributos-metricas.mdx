@@ -1,0 +1,273 @@
+---
+title: "Dados, atributos e métricas: conceitos, escalas e KPIs"
+description: Diferença entre dado, informação e conhecimento, tipos de atributos, escalas de medição (nominal, ordinal, intervalar, racional) e a diferença entre métrica e KPI, com exemplos e exercícios.
+---
+
+import Mermaid from '../../../components/Mermaid.astro';
+
+Toda análise de dados começa por três perguntas básicas: o que é um **dado** e o
+que o diferencia de uma informação, como descrever as características dos objetos
+que estamos analisando (os **atributos**) e como transformar o que foi observado em
+números que ajudam a decidir (as **métricas** e os **indicadores**). Esta página
+reúne esses conceitos, que aparecem em estatística, bancos de dados, BI e Machine
+Learning.
+
+## Conceitos fundamentais
+
+### Dado, informação e conhecimento
+
+Os três termos parecem sinônimos, mas representam níveis diferentes de valor. O
+**dado** é um fato bruto, isolado e sem contexto: o número `38`, por si só, não diz
+nada. Quando acrescentamos contexto, o dado vira **informação**: "a temperatura do
+paciente é 38 °C". E quando alguém interpreta essa informação e a relaciona com o
+que já sabe, surge o **conhecimento**: "38 °C indica febre, então o paciente precisa
+de atenção".
+
+Essa progressão costuma ser representada pela pirâmide **DIKW**, sigla em inglês
+para *Data, Information, Knowledge, Wisdom* (dado, informação, conhecimento e
+sabedoria). O quarto nível, a **sabedoria**, é usar o conhecimento para escolher a
+melhor conduta, como decidir qual tratamento aplicar.
+
+<Mermaid code={`flowchart LR
+    D["Dado: 38"] --> I["Informação: temperatura do paciente é 38 °C"]
+    I --> K["Conhecimento: 38 °C indica febre"]
+    K --> W["Sabedoria: decidir a conduta mais adequada"]
+`} />
+
+### Dados quanto à estrutura
+
+Os dados também podem ser classificados pela forma como estão organizados:
+
+| Tipo | Característica | Exemplos |
+| --- | --- | --- |
+| **Estruturados** | Organizados em linhas e colunas, com formato definido | Tabelas de banco de dados, planilhas |
+| **Semiestruturados** | Têm alguma organização, mas sem o rigor de uma tabela | JSON, XML |
+| **Não estruturados** | Sem formato fixo | Textos livres, imagens, áudios, vídeos |
+
+Os dados estruturados são os mais fáceis de consultar com SQL. Já os não
+estruturados exigem técnicas mais elaboradas, como as de
+[Processamento de Linguagem Natural](/pln/) para textos. Essa variedade de formatos
+é uma das características do [Big Data](/big-data/).
+
+### O que é um atributo
+
+Um **atributo** é uma característica de um objeto ou de um registro. Em uma tabela
+de clientes, cada coluna (nome, cidade, idade) é um atributo, e cada linha é um
+cliente. Conhecer o tipo de cada atributo é importante porque ele determina quais
+cálculos, gráficos e algoritmos podem ser usados com aquele dado.
+
+## Como funciona: tipos de atributos e escalas
+
+### Tipos de atributos
+
+Os atributos se dividem em dois grandes grupos, que se desdobram em outros dois:
+
+<Mermaid code={`flowchart TD
+    A["Atributos"] --> QL["Qualitativos (categóricos)"]
+    A --> QT["Quantitativos (numéricos)"]
+    QL --> N["Nominais: categorias sem ordem"]
+    QL --> O["Ordinais: categorias com ordem"]
+    QT --> DI["Discretos: valores contáveis"]
+    QT --> CO["Contínuos: qualquer valor em um intervalo"]
+`} />
+
+Os atributos **qualitativos** representam qualidades ou categorias. Os **nominais**
+não têm ordem entre si: cor dos olhos ou cidade de residência são exemplos, e não
+faz sentido dizer que uma cor é "maior" que outra. Os **ordinais** têm uma ordem
+natural: a escolaridade (fundamental, médio, superior) e o nível de satisfação
+(baixa, média, alta) são exemplos. Nos ordinais sabemos que um valor vem antes de
+outro, mas não sabemos quanto a diferença vale.
+
+Os atributos **quantitativos** representam quantidades, expressas em números. Os
+**discretos** assumem valores contáveis, em geral inteiros, como o número de filhos
+ou de pedidos. Os **contínuos** podem assumir qualquer valor dentro de um
+intervalo, como altura, peso e tempo.
+
+### Escalas de medição
+
+As escalas de medição definem o que faz sentido fazer com cada atributo. A
+classificação mais conhecida tem quatro níveis, do mais simples ao mais completo:
+
+| Escala | Característica | Exemplo |
+| --- | --- | --- |
+| **Nominal** | Apenas rótulos, sem ordem | Cor dos olhos |
+| **Ordinal** | Tem ordem, mas a distância entre os valores não é definida | Nível de satisfação |
+| **Intervalar** | Tem ordem e distância, mas **sem zero absoluto** | Temperatura em °C |
+| **Racional (razão)** | Tem ordem, distância e **zero absoluto** | Peso, altura, salário |
+
+O ponto que mais confunde é o **zero absoluto**. Na escala racional, o valor 0
+significa ausência total: 0 kg é ausência de peso, e R$ 0 é ausência de dinheiro.
+Já na escala intervalar o zero é uma convenção: 0 °C não significa ausência de
+temperatura. Por isso a temperatura em Celsius é intervalar, e não racional.
+
+### O que se pode calcular em cada escala
+
+Cada escala permite certos cálculos. Quanto mais completa a escala, mais operações
+fazem sentido, e cada nível inclui as operações dos anteriores:
+
+| Escala | Cálculos que fazem sentido |
+| --- | --- |
+| Nominal | Contagem e moda (valor mais frequente) |
+| Ordinal | Tudo da anterior, mais mediana e posição na ordem |
+| Intervalar | Tudo da anterior, mais soma, diferença, média e desvio padrão |
+| Racional | Tudo da anterior, mais razões (por exemplo, "o dobro de") |
+
+Por isso faz sentido dizer que 20 kg é o dobro de 10 kg, mas não que 20 °C é "o
+dobro" de 10 °C. Em dados ordinais, a média é discutível, porque não sabemos se a
+distância entre "baixa" e "média" é igual à distância entre "média" e "alta". A
+mediana é a medida mais segura nesse caso.
+
+### Exemplo: classificando atributos
+
+| Atributo | Exemplo de valor | Tipo | Escala |
+| --- | --- | --- | --- |
+| Cor dos olhos | castanho | Qualitativo nominal | Nominal |
+| Escolaridade | médio | Qualitativo ordinal | Ordinal |
+| Número de filhos | 2 | Quantitativo discreto | Racional |
+| Altura | 1,70 m | Quantitativo contínuo | Racional |
+| Temperatura | 25 °C | Quantitativo contínuo | Intervalar |
+
+## Métricas e indicadores (KPIs)
+
+Uma **métrica** é uma medida quantitativa de alguma coisa que se quer acompanhar,
+como o número de visitas a um site, o tempo médio de atendimento ou a quantidade de
+pedidos por dia. Métricas existem aos montes, e a maioria delas apenas descreve o
+que aconteceu.
+
+Um **indicador de desempenho**, ou **KPI** (*Key Performance Indicator*), é uma
+métrica escolhida como referência para avaliar se um objetivo está sendo atingido.
+Em geral ele tem uma **meta** e um **prazo**. Nem toda métrica é um KPI: o KPI é a
+que realmente importa para uma decisão específica.
+
+### Exemplo: loja virtual
+
+Em um mês, uma loja registrou estes números:
+
+| Métrica | Valor |
+| --- | --- |
+| Visitas ao site | 2.000 |
+| Pedidos realizados | 60 |
+
+A **taxa de conversão** é a proporção de visitas que viram pedidos:
+
+```text
+taxa de conversão = pedidos / visitas = 60 / 2000 = 0,03 = 3%
+```
+
+Se a loja define como objetivo chegar a 4% no próximo trimestre, a taxa de conversão
+passa a ser um **KPI**, com meta de 4%. As visitas e os pedidos continuam sendo
+métricas, que ajudam a calcular o KPI e a entender por que ele subiu ou desceu.
+
+:::tip[Para fixar]
+O **dado** é a matéria-prima. A **métrica** é o que você mede com ele. O
+**indicador (KPI)** é a métrica que você acompanha porque ela responde a uma
+pergunta importante do negócio.
+:::
+
+## Onde esses conceitos aparecem
+
+Em **saúde**, temperatura, pressão e exames são dados que só viram informação para o
+médico quando ganham contexto e comparação com valores de referência. No
+**comércio**, pedidos, visitas e ticket médio alimentam os KPIs de vendas. Em
+**pesquisas de opinião**, respostas como "ruim, regular e bom" são atributos
+ordinais e exigem cuidado ao calcular médias. Na **educação**, notas (quantitativas)
+e conceitos (ordinais) pedem análises diferentes.
+
+Saber o tipo de cada atributo ajuda a escolher o gráfico e o cálculo certos. Também
+orienta a escolha do tipo de cada coluna em um banco de dados (veja
+[Modelagem relacional](/banco-de-dados/modelagem-relacional/)) e a definição de
+indicadores em projetos de [BI e Data Warehouse](/bi-dw/). Algoritmos de
+[Machine Learning](/machine-learning/) também tratam variáveis categóricas e
+numéricas de formas diferentes.
+
+## Revisão
+
+- **Dado** é o fato bruto, **informação** é o dado com contexto e **conhecimento**
+  é a informação interpretada. A sabedoria usa o conhecimento para decidir.
+- Os atributos são **qualitativos** (nominais e ordinais) ou **quantitativos**
+  (discretos e contínuos).
+- As escalas são **nominal**, **ordinal**, **intervalar** (sem zero absoluto) e
+  **racional** (com zero absoluto).
+- **Métrica** é uma medida. **KPI** é a métrica escolhida para avaliar um objetivo,
+  em geral com meta e prazo.
+
+## Exercícios
+
+Tente responder antes de abrir o gabarito.
+
+**1.** Diferencie dado, informação e conhecimento com o exemplo do paciente.
+
+<details>
+<summary>Ver resposta</summary>
+
+**Dado:** `38`, isolado. **Informação:** "a temperatura do paciente é 38 °C", o
+dado com contexto. **Conhecimento:** "38 °C indica febre, então o paciente precisa
+de atenção", a informação interpretada.
+
+</details>
+
+**2.** Classifique cada atributo em tipo e escala: (a) cor dos olhos, (b)
+escolaridade, (c) altura, (d) temperatura em °C.
+
+<details>
+<summary>Ver resposta</summary>
+
+(a) Qualitativo nominal, escala nominal. (b) Qualitativo ordinal, escala ordinal.
+(c) Quantitativo contínuo, escala racional. (d) Quantitativo contínuo, escala
+intervalar.
+
+</details>
+
+**3.** Por que 20 °C não é "o dobro" de 10 °C, mas 20 kg é o dobro de 10 kg?
+
+<details>
+<summary>Ver resposta</summary>
+
+Porque o Celsius é uma escala **intervalar**, sem zero absoluto: 0 °C não
+significa ausência de temperatura, então razões não fazem sentido. O peso está na
+escala **racional**, com zero absoluto (0 kg é ausência de peso), e por isso
+razões como "o dobro" fazem sentido.
+
+</details>
+
+**4.** Qual a diferença entre métrica e KPI?
+
+<details>
+<summary>Ver resposta</summary>
+
+Métrica é uma medida quantitativa de algo (por exemplo, o número de visitas). KPI
+é a métrica escolhida como referência para avaliar o desempenho em relação a um
+objetivo, normalmente com uma meta.
+
+</details>
+
+**5.** Uma loja teve 2.000 visitas e 60 pedidos. Qual é a taxa de conversão?
+
+<details>
+<summary>Ver resposta</summary>
+
+`60 / 2000 = 0,03`, ou seja, **3%**.
+
+</details>
+
+**6.** O número de filhos é um atributo discreto ou contínuo? E a altura?
+
+<details>
+<summary>Ver resposta</summary>
+
+O número de filhos é **discreto** (valores contáveis, inteiros). A altura é
+**contínua** (pode assumir qualquer valor em um intervalo).
+
+</details>
+
+## Referências
+
+- Stevens, S. S. *On the Theory of Scales of Measurement*. Science, v. 103, 1946.
+- Ackoff, R. L. *From Data to Wisdom*. Journal of Applied Systems Analysis, v. 16,
+  1989.
+- Parmenter, D. *Key Performance Indicators*. Wiley.
+
+## Próximos passos
+
+Para garantir que esses dados sejam confiáveis e bem geridos, veja
+[Governança de dados](/analise/governanca-de-dados/).
