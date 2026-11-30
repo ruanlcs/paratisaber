@@ -1,0 +1,207 @@
+---
+title: Introdução a banco de dados
+description: O que é um banco de dados, como funciona, exemplos com tabelas e SQL, revisão e exercícios para testar o aprendizado.
+---
+
+import Mermaid from '../../../components/Mermaid.astro';
+
+Um **banco de dados** é uma coleção organizada de informações, armazenada de forma
+eletrônica, que pode ser acessada, gerenciada e atualizada com facilidade.
+Praticamente todo sistema que você usa guarda seus dados em um banco: o aplicativo
+do banco, a rede social, a loja virtual, o sistema da escola ou do hospital.
+
+Esta página é a porta de entrada da seção de banco de dados. Ela apresenta as
+ideias básicas, mostra um exemplo simples com tabelas e consultas e prepara o
+caminho para [Modelagem relacional](/banco-de-dados/modelagem-relacional/) e
+[Principais SGBDs](/banco-de-dados/sgbds/).
+
+## Conceitos fundamentais
+
+Antes de avançar, vale separar três termos que costumam ser confundidos. O
+**dado** é um fato bruto e isolado, como o número `42` ou o nome `"Ana"`. O
+**banco de dados** é o conjunto organizado e relacionado desses dados, como a
+lista de todos os clientes de uma loja, com seus nomes, e-mails e pedidos. O
+**SGBD (Sistema Gerenciador de Banco de Dados)** é o *software* que gerencia o
+banco: é ele que cria, lê, atualiza e protege os dados. PostgreSQL, MySQL e Oracle
+são exemplos de SGBD.
+
+:::note
+É comum dizer "banco de dados" para se referir às duas coisas (os dados e o
+software). Tecnicamente, o **banco** são os dados, e o **SGBD** é o programa que
+cuida deles. A página [Principais SGBDs](/banco-de-dados/sgbds/) aprofunda essa
+distinção.
+:::
+
+### Por que não usar só planilhas ou arquivos?
+
+Para poucos dados e poucas pessoas, uma planilha resolve bem. O problema aparece
+quando o volume cresce e vários usuários passam a mexer nas mesmas informações. É
+nesse ponto que o banco de dados faz diferença, porque resolve quatro problemas que
+planilhas e arquivos soltos resolvem mal.
+
+O primeiro é a **redundância e a inconsistência**: o mesmo dado repetido em vários
+lugares acaba ficando diferente em cada um, e ninguém sabe qual versão está
+certa. O segundo é o **acesso simultâneo**: várias pessoas precisam ler e gravar ao
+mesmo tempo sem corromper a informação. O terceiro é a **segurança**: é preciso
+controlar quem pode ver ou alterar cada dado. O quarto é a **integridade**:
+garantir que os dados sigam regras, por exemplo, que todo pedido pertença a um
+cliente que existe.
+
+## Como funciona
+
+O usuário final nunca fala diretamente com os dados. Entre a aplicação e os dados
+fica o SGBD, que atua como um porteiro organizado e seguro:
+
+<Mermaid code={`flowchart LR
+    U["Usuário"] --> A["Aplicação (site, app)"]
+    A -->|"pedido, em SQL"| S["SGBD"]
+    S --> B[("Banco de dados")]
+    B --> S
+    S -->|"resultado"| A
+`} />
+
+A aplicação precisa de um dado ou quer gravar algo e envia um pedido ao SGBD,
+normalmente escrito em **SQL** (nos bancos relacionais). O SGBD interpreta o
+pedido, acessa os dados armazenados em disco, aplica as regras de segurança e de
+integridade e devolve o resultado. A aplicação então mostra a resposta ao usuário.
+
+### Modelos de banco de dados
+
+Existem diferentes formas de organizar os dados, e as duas grandes famílias são o
+modelo relacional e o NoSQL. No modelo **relacional (SQL)**, os dados ficam em
+**tabelas** com linhas e colunas, e as tabelas se relacionam entre si. É o modelo
+mais tradicional e o mais usado. Já os bancos **NoSQL** ("não apenas SQL") usam
+modelos mais flexíveis, como documentos, pares de chave e valor ou grafos, e foram
+pensados para grande escala e dados de formatos variados.
+
+## Exemplos
+
+Imagine uma pequena loja que precisa guardar **clientes** e **pedidos**. No modelo
+relacional, teríamos duas tabelas. A primeira é a tabela `Cliente`:
+
+| id | nome | email |
+| --- | --- | --- |
+| 1 | Ana | ana@email.com |
+| 2 | Bruno | bruno@email.com |
+
+A segunda é a tabela `Pedido`:
+
+| id | cliente_id | valor |
+| --- | --- | --- |
+| 101 | 1 | 59.90 |
+| 102 | 1 | 120.00 |
+| 103 | 2 | 35.50 |
+
+Repare que o campo `cliente_id` na tabela `Pedido` **aponta** para o `id` da
+tabela `Cliente`. É assim que o banco sabe que os pedidos 101 e 102 são da Ana, e
+o pedido 103 é do Bruno. Essa ligação entre tabelas é a essência do modelo
+relacional. Se os dados do cliente ficassem repetidos em cada pedido, qualquer
+mudança, como um e-mail novo, teria de ser feita em vários lugares.
+
+### Exemplo com código (SQL)
+
+Para perguntar ao banco quais pedidos a Ana fez, usamos **SQL**:
+
+```sql
+SELECT Pedido.id, Pedido.valor
+FROM Pedido
+JOIN Cliente ON Pedido.cliente_id = Cliente.id
+WHERE Cliente.nome = 'Ana';
+```
+
+O `SELECT` indica quais colunas queremos ver. O `FROM` e o `JOIN` dizem de quais
+tabelas vêm os dados e como elas se ligam, usando justamente o campo
+`cliente_id`. O `WHERE` filtra apenas os pedidos do cliente chamado Ana. O
+resultado é:
+
+| id | valor |
+| --- | --- |
+| 101 | 59.90 |
+| 102 | 120.00 |
+
+Não se preocupe em dominar o SQL agora. A ideia é perceber que fazemos
+**perguntas** ao banco e ele devolve exatamente os dados pedidos.
+
+## Onde bancos de dados aparecem
+
+Bancos de dados estão em quase tudo. No **aplicativo de banco**, o saldo, o extrato
+e as transferências são registros protegidos por regras rígidas de integridade. Em
+uma **rede social**, posts, curtidas, seguidores e mensagens ficam armazenados e
+relacionados entre si. Em uma **loja online**, o banco guarda catálogo, carrinho,
+pedidos e estoque. Em um **sistema de saúde**, ele guarda prontuários, exames e
+agendamentos.
+
+Por isso, entender banco de dados é base para várias áreas de TI. No
+**desenvolvimento de sistemas**, quase todo software guarda dados. Na **análise de
+dados e BI**, os dados analisados vêm de bancos (veja
+[BI e Data Warehouse](/bi-dw/)). Na **administração de banco de dados (DBA)**, o
+trabalho é cuidar de desempenho, backup e segurança. E em **ciência de dados e
+Machine Learning**, os modelos são treinados com dados que normalmente partem de
+bancos de dados.
+
+## Revisão
+
+- Um **banco de dados** é uma coleção organizada de dados, e o **SGBD** é o
+  software que o gerencia.
+- Bancos resolvem problemas de redundância, acesso simultâneo, segurança e
+  integridade que planilhas não resolvem bem.
+- No modelo **relacional**, os dados ficam em **tabelas** que se relacionam por
+  campos de ligação, e usamos **SQL** para consultá-los.
+- Além do relacional, existem bancos **NoSQL**, mais flexíveis.
+- Bancos de dados são a base de sistemas, análise de dados, BI e muito mais.
+
+## Exercícios
+
+Tente responder antes de abrir o gabarito.
+
+**1.** Qual a diferença entre "banco de dados" e "SGBD"?
+
+<details>
+<summary>Ver resposta</summary>
+
+O **banco de dados** é a coleção organizada de dados em si. O **SGBD** é o
+software que gerencia esse banco (cria, consulta, atualiza e protege os dados).
+Por exemplo: os dados dos clientes são o banco, e o PostgreSQL é o SGBD.
+
+</details>
+
+**2.** Cite dois problemas que um banco de dados resolve e que seriam difíceis de
+tratar usando apenas planilhas.
+
+<details>
+<summary>Ver resposta</summary>
+
+Entre outros: **redundância e inconsistência** de dados, **acesso simultâneo** de
+vários usuários, **segurança** e **integridade** (garantir regras, como todo
+pedido pertencer a um cliente existente).
+
+</details>
+
+**3.** No exemplo da loja, qual é a função do campo `cliente_id` da tabela
+`Pedido`?
+
+<details>
+<summary>Ver resposta</summary>
+
+Ele **aponta para o `id` da tabela `Cliente`**, ligando cada pedido ao cliente
+que o fez. É esse campo que estabelece o relacionamento entre as duas tabelas no
+modelo relacional. (O nome técnico desse tipo de campo você vê em
+[Modelagem relacional](/banco-de-dados/modelagem-relacional/).)
+
+</details>
+
+**4.** Cite o nome das duas grandes famílias de modelos de banco de dados.
+
+<details>
+<summary>Ver resposta</summary>
+
+**Relacional (SQL)** e **NoSQL**.
+
+</details>
+
+## Referências
+
+- Elmasri, R.; Navathe, S. B. *Sistemas de Banco de Dados*. Pearson.
+- Date, C. J. *Introdução a Sistemas de Bancos de Dados*. Campus.
+- Silberschatz, A.; Korth, H. F.; Sudarshan, S. *Sistema de Banco de Dados*. Elsevier.
+- [Documentação do PostgreSQL](https://www.postgresql.org/docs/)
