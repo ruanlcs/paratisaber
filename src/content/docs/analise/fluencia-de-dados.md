@@ -1,6 +1,6 @@
 ---
-title: Fluência de dados
-description: O que é fluência (data literacy), seus pilares, níveis, aplicações, produtores e consumidores de dados e como construir uma cultura de dados.
+title: "Fluência em dados: o que é, pilares e níveis"
+description: Entenda o que é fluência em dados (data literacy), seus pilares, os quatro níveis, aplicações, o papel de produtores e consumidores e como criar uma cultura de dados.
 ---
 
 **Fluência em dados** (ou *data literacy*) é a capacidade de **ler, entender,

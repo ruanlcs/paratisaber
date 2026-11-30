@@ -1,6 +1,6 @@
 ---
-title: Principais SGBDs
-description: O que é um SGBD, bancos relacionais e NoSQL, linguagem SQL e propriedades ACID.
+title: "O que é SGBD? Principais sistemas, SQL e NoSQL"
+description: Entenda o que é um SGBD (também escrito SGDB), os principais sistemas relacionais e NoSQL, a linguagem SQL e as propriedades ACID.
 ---
 
 Um **SGBD (Sistema Gerenciador de Banco de Dados)** é o software responsável por

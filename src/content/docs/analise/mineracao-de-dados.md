@@ -1,6 +1,6 @@
 ---
-title: Mineração de dados
-description: Conceitos de data mining, o processo KDD, tarefas e técnicas.
+title: "Mineração de dados: o que é, processo KDD e tarefas"
+description: "Entenda o que é mineração de dados (data mining), as etapas do processo KDD e as principais tarefas: classificação, regressão, agrupamento e associação."
 ---
 
 **Mineração de dados** (*data mining*) é o processo de descobrir **padrões,

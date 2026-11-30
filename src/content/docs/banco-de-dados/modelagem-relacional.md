@@ -1,6 +1,6 @@
 ---
-title: Modelagem relacional
-description: Modelo relacional, entidades, chaves, relacionamentos e normalização.
+title: "Modelagem relacional: entidades, chaves e normalização"
+description: "Aprenda o modelo relacional de banco de dados: tabelas, MER e DER, chaves primária e estrangeira, cardinalidade dos relacionamentos e as formas normais (1FN, 2FN e 3FN)."
 ---
 
 A **modelagem relacional** é a forma mais usada de organizar dados em bancos de

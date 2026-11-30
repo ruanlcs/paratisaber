@@ -1,19 +1,19 @@
 ---
-title: Modelos de implantacao da nuvem
-description: Nuvem publica, privada, hibrida e comunitaria.
+title: "Modelos de implantação em nuvem: pública, privada, híbrida e comunitária"
+description: Entenda os quatro modelos de implantação da computação em nuvem (pública, privada, híbrida e comunitária), com exemplos, vantagens e quando usar cada um.
 ---
 
-Os **quatro modelos de implantacao** descrevem quem usa e onde a nuvem esta
+Os **quatro modelos de implantação** descrevem quem usa a nuvem e onde ela está
 hospedada.
 
-## Nuvem publica
+## Nuvem pública
 
 Infraestrutura aberta ao público em geral, de propriedade de um provedor que
 vende os serviços. Recursos compartilhados entre vários clientes.
 
 - **Exemplos:** AWS, Microsoft Azure, Google Cloud.
 - **Vantagem:** baixo custo e escalabilidade.
-- **Atencao:** menor controle sobre onde os dados ficam.
+- **Atenção:** menor controle sobre onde os dados ficam.
 
 ## Nuvem privada
 
@@ -22,7 +22,7 @@ pela própria organização ou por terceiros, e ficar dentro ou fora das suas
 instalações.
 
 - **Vantagem:** maior controle e segurança.
-- **Atencao:** custo mais alto.
+- **Atenção:** custo mais alto.
 
 ## Nuvem híbrida
 
@@ -34,13 +34,13 @@ portabilidade de dados e aplicações.
 
 ## Nuvem comunitária
 
-Infraestrutura compartilhada por várias organizações que tem **interesses
+Infraestrutura compartilhada por várias organizações que têm **interesses
 comuns** (mesma missão, requisitos de segurança, políticas ou conformidade).
 
-- **Exemplo:** orgãos de um mesmo setor público que compartilham uma nuvem.
+- **Exemplo:** órgãos de um mesmo setor público que compartilham uma nuvem.
 
 :::tip[Para não confundir]
-Nuvem **comunitária** é a que mais confunde: a chave e "**interesse/comunidade
+Nuvem **comunitária** é a que mais confunde: a chave é "**interesse/comunidade
 em comum**" entre várias organizações. Não confundir com a híbrida (que mistura
 tipos de nuvem).
 :::

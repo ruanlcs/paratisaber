@@ -1,6 +1,6 @@
 ---
-title: Dados, atributos e métricas
-description: Diferença entre dado, informação e conhecimento, tipos de atributos, escalas de medição e métricas.
+title: "Dados, atributos e métricas: conceitos, escalas e KPIs"
+description: Diferença entre dado, informação e conhecimento, tipos de atributos, escalas de medição (nominal, ordinal, intervalar, racional) e a diferença entre métrica e KPI.
 ---
 
 Entender a diferença entre **dado, informação e conhecimento** é o ponto de
