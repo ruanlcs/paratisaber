@@ -1,0 +1,194 @@
+---
+title: "PLN: o que é Processamento de Linguagem Natural, etapas e tarefas"
+description: Entenda o que é Processamento de Linguagem Natural (PLN), as etapas de pré-processamento, como o texto vira números, as principais tarefas e os modelos de linguagem, com exemplo e exercícios.
+---
+
+import Mermaid from '../../../components/Mermaid.astro';
+
+**Processamento de Linguagem Natural (PLN)**, ou *NLP* em inglês, é a área da
+inteligência artificial que faz o computador **entender, interpretar e gerar a
+linguagem humana**, tanto escrita quanto falada. Está por trás de assistentes de
+voz, tradutores automáticos, corretores ortográficos, buscadores e chatbots.
+
+Para um computador, um texto é só uma sequência de caracteres. O PLN reúne as
+técnicas que transformam essa sequência em algo que um programa consegue analisar:
+separar palavras, descobrir o que cada uma significa no contexto e extrair o que o
+texto quer dizer.
+
+## Conceitos fundamentais
+
+### Por que é difícil
+
+A linguagem humana é ambígua e depende de contexto. A palavra "manga" pode ser uma
+fruta ou parte de uma camisa, e só a frase em volta diz qual. A ironia, as gírias, os
+duplos sentidos e até os erros de digitação tornam o problema complexo. Frases
+diferentes podem dizer a mesma coisa, e a mesma frase pode ter significados
+diferentes conforme quem fala e em que situação.
+
+### O fluxo de um projeto de PLN
+
+Antes de aplicar um modelo, o texto passa por uma preparação, e o resultado é
+usado em alguma tarefa:
+
+<Mermaid code={`flowchart LR
+    A["Texto bruto"] --> B["Pré-processamento"]
+    B --> C["Representação numérica"]
+    C --> D["Modelo"]
+    D --> E["Resultado: sentimento, categoria, tradução"]
+`} />
+
+## Como funciona
+
+### Etapas de pré-processamento
+
+O pré-processamento deixa o texto mais regular para a análise. A **tokenização**
+quebra o texto em unidades, chamadas de *tokens*, que podem ser palavras ou pedaços
+de palavras. A **remoção de stopwords** tira palavras muito comuns e pouco
+informativas, como "de", "a" e "o". O **stemming** reduz a palavra ao seu radical,
+de forma simples e às vezes imperfeita: "correndo" pode virar "corr". A
+**lematização** reduz a palavra à sua forma base real, como "correndo" virando
+"correr", e é mais precisa que o stemming.
+
+### Representando texto como números
+
+Os modelos trabalham com números, então o texto precisa ser convertido. Há três
+abordagens clássicas:
+
+- **Bag of Words (saco de palavras):** conta quantas vezes cada palavra aparece em
+  um texto, ignorando a ordem.
+- **TF-IDF:** dá mais peso a palavras que são frequentes em um documento, mas raras
+  no conjunto geral. Assim, uma palavra comum como "de" pesa pouco, e uma palavra
+  característica do assunto pesa mais.
+- **Embeddings:** representam cada palavra como um vetor de números que captura
+  significado. Palavras com sentido parecido ficam próximas no espaço vetorial, e é
+  isso que permite ao modelo perceber que "carro" e "automóvel" são próximos.
+
+### Exemplo: contando palavras
+
+O código abaixo faz uma versão mínima do *Bag of Words* em Python, apenas com a
+biblioteca padrão. Ele divide cada frase em palavras e conta quantas vezes cada uma
+aparece:
+
+```python
+from collections import Counter
+
+textos = ["o gato dorme", "o cachorro dorme muito"]
+
+for texto in textos:
+    print(Counter(texto.split()))
+```
+
+Para a primeira frase, o resultado é `Counter({'o': 1, 'gato': 1, 'dorme': 1})`, e para
+a segunda é `Counter({'o': 1, 'cachorro': 1, 'dorme': 1, 'muito': 1})`. Com essas
+contagens, um texto vira uma lista de números que um modelo consegue usar. Em
+projetos reais, bibliotecas como NLTK e spaCy fazem a tokenização e as demais etapas
+de forma muito mais completa.
+
+## Principais tarefas
+
+| Tarefa | O que faz | Exemplo |
+| --- | --- | --- |
+| Análise de sentimento | Detectar emoção ou opinião | A avaliação é positiva ou negativa? |
+| Classificação de texto | Categorizar documentos | Separar notícias por tema |
+| Reconhecimento de entidades (NER) | Identificar nomes, lugares e datas | "São Paulo" é um local |
+| Tradução automática | Converter entre idiomas | Português para inglês |
+| Sumarização | Resumir textos longos | Resumo de um artigo |
+
+## Modelos de linguagem e LLMs
+
+Um **modelo de linguagem** aprende a prever a próxima palavra de uma sequência. Parece
+simples, mas, para prever bem, o modelo precisa aprender gramática, fatos e contexto.
+Os **LLMs (Large Language Models)**, como os que alimentam assistentes de conversa
+modernos, são modelos enormes treinados com gigantescos volumes de texto.
+
+Eles se apoiam na arquitetura **Transformer**, apresentada em 2017 no artigo
+"Attention Is All You Need". Ela revolucionou a área porque captura o contexto de uma
+frase inteira de forma muito eficiente, em vez de ler uma palavra de cada vez.
+
+:::caution
+Os LLMs podem gerar respostas bem escritas, mas **incorretas**, um problema muitas
+vezes chamado de "alucinação". Também podem reproduzir vieses dos textos em que
+foram treinados. Vale conferir informações importantes em outras fontes.
+:::
+
+## Onde o PLN aparece
+
+O PLN está nos **assistentes de voz**, nos **tradutores**, nos **corretores e
+sugestões de texto**, nos **buscadores**, nos **chatbots de atendimento** e nas
+ferramentas que analisam a opinião de clientes em redes sociais e avaliações. É um
+campo que se apoia fortemente em [Machine Learning](/machine-learning/): as técnicas
+modernas são, na prática, modelos treinados sobre texto. Também se relaciona com a
+[mineração de dados](/analise/mineracao-de-dados/), quando o objetivo é extrair
+padrões de grandes coleções de documentos.
+
+## Revisão
+
+- O **PLN** faz o computador entender, interpretar e gerar linguagem humana.
+- A linguagem é difícil por causa da **ambiguidade** e do **contexto**.
+- O pré-processamento inclui **tokenização**, **remoção de stopwords**,
+  **stemming** e **lematização**.
+- O texto vira números por **Bag of Words**, **TF-IDF** ou **embeddings**.
+- Tarefas comuns: análise de sentimento, classificação, NER, tradução e sumarização.
+- Os **LLMs** usam a arquitetura Transformer, mas podem errar e ter vieses.
+
+## Exercícios
+
+Tente responder antes de abrir o gabarito.
+
+**1.** Por que a linguagem humana é difícil para o computador?
+
+<details>
+<summary>Ver resposta</summary>
+
+Porque é **ambígua** e depende de **contexto**: a mesma palavra pode ter sentidos
+diferentes ("manga"), e ironia, gírias e duplo sentido dificultam a interpretação.
+
+</details>
+
+**2.** Qual a diferença entre stemming e lematização?
+
+<details>
+<summary>Ver resposta</summary>
+
+O **stemming** reduz a palavra ao radical de forma simples e às vezes imperfeita
+("correndo" pode virar "corr"). A **lematização** reduz à forma base real
+("correndo" vira "correr"), sendo mais precisa.
+
+</details>
+
+**3.** O que o Bag of Words ignora?
+
+<details>
+<summary>Ver resposta</summary>
+
+A **ordem** das palavras. Ele só conta quantas vezes cada palavra aparece.
+
+</details>
+
+**4.** Qual tarefa de PLN identifica se uma avaliação de produto é positiva ou
+negativa?
+
+<details>
+<summary>Ver resposta</summary>
+
+A **análise de sentimento**.
+
+</details>
+
+**5.** Cite um cuidado ao usar um LLM.
+
+<details>
+<summary>Ver resposta</summary>
+
+Ele pode gerar respostas bem escritas, mas incorretas (alucinações), e pode
+reproduzir vieses dos textos de treinamento. Por isso é importante conferir
+informações importantes em outras fontes.
+
+</details>
+
+## Referências
+
+- Jurafsky, D.; Martin, J. H. *Speech and Language Processing*. Pearson.
+- Vaswani, A. et al. *Attention Is All You Need*. NeurIPS, 2017.
+- [Livro do NLTK](https://www.nltk.org/book/)
+- [Documentação do spaCy](https://spacy.io/)
