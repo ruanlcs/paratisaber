@@ -1,0 +1,212 @@
+---
+title: "O que é Apache Spark? Processamento em memória, DataFrames e componentes"
+description: Entenda o que é o Apache Spark, por que é mais rápido que o MapReduce, como funcionam RDDs, DataFrames e a execução lazy, seus componentes e a comparação com o Hadoop.
+---
+
+import Mermaid from '../../../components/Mermaid.astro';
+
+O **Apache Spark** é um motor de processamento distribuído para
+[Big Data](/big-data/), conhecido por ser muito mais **rápido** que o MapReduce do
+[Hadoop](/big-data/hadoop/) em muitas tarefas. Seu principal segredo é processar os
+dados **em memória (RAM)** sempre que possível, em vez de ler e gravar em disco a
+cada etapa.
+
+O Spark nasceu como um projeto de pesquisa na Universidade da Califórnia em
+Berkeley e se tornou um projeto da Apache Software Foundation. Hoje é muito usado
+para engenharia de dados, análise em grande escala e treinamento de modelos de
+[Machine Learning](/machine-learning/), com código em Python, Scala, Java, R ou SQL.
+
+## Conceitos fundamentais
+
+### Por que é mais rápido
+
+No MapReduce, cada etapa do processamento grava seu resultado em disco antes de a
+próxima começar. Isso é seguro, mas lento, principalmente quando o mesmo conjunto de
+dados é usado várias vezes. O Spark mantém os dados em memória entre as etapas e só
+recorre ao disco quando necessário.
+
+O ganho é maior em tarefas **iterativas**, em que o mesmo dado é percorrido muitas
+vezes, como o treinamento de modelos de aprendizado de máquina. Em um processamento
+simples, de uma passada só, a diferença tende a ser menor.
+
+### Estruturas de dados
+
+O Spark trabalha com coleções distribuídas de dados, em três níveis de abstração. O
+**RDD** (*Resilient Distributed Dataset*) é a estrutura original: uma coleção
+distribuída e tolerante a falhas, que pode ser reconstruída caso uma máquina caia. O
+**DataFrame** organiza os dados em colunas nomeadas, como uma tabela, e permite
+consultas parecidas com SQL; é o mais usado hoje e é otimizado automaticamente pelo
+Spark. O **Dataset** acrescenta verificação de tipos e está disponível em Scala e
+Java.
+
+### Execução preguiçosa (lazy)
+
+Um conceito importante é que as operações no Spark se dividem em dois tipos. As
+**transformações**, como `select`, `filter` e `groupBy`, apenas descrevem o que fazer
+e **não executam nada na hora**. As **ações**, como `show`, `count` e `collect`,
+pedem um resultado e **disparam** a execução de tudo o que foi descrito antes.
+
+Isso permite ao Spark enxergar o plano completo antes de executar e escolher a forma
+mais eficiente de fazê-lo, evitando trabalho desnecessário.
+
+## Como funciona
+
+Uma aplicação Spark tem um **driver**, que é o programa principal e coordena o
+trabalho, e vários **executores**, que rodam nas máquinas do cluster e processam as
+partes dos dados. Entre os dois fica o **gerenciador de cluster**, que distribui os
+recursos. O Spark pode rodar em seu gerenciador próprio, no YARN do Hadoop ou no
+Kubernetes.
+
+<Mermaid code={`flowchart TD
+    D["Driver: programa principal"] --> G["Gerenciador de cluster"]
+    G --> E1["Executor 1: processa uma parte"]
+    G --> E2["Executor 2: processa uma parte"]
+    G --> E3["Executor 3: processa uma parte"]
+    E1 --> D
+    E2 --> D
+    E3 --> D
+`} />
+
+### Componentes
+
+O Spark é uma plataforma com módulos integrados que compartilham o mesmo motor:
+
+| Componente | Para quê |
+| --- | --- |
+| **Spark SQL** | Consultas em dados estruturados usando SQL e DataFrames |
+| **Streaming (Structured Streaming)** | Processamento de fluxos de dados, em pequenos lotes, quase em tempo real |
+| **MLlib** | Biblioteca de Machine Learning |
+| **GraphX** | Processamento de grafos |
+
+## Exemplo com código: contar palavras
+
+O mesmo problema de contar palavras do exemplo do Hadoop fica bem mais curto no
+Spark. Veja a versão em Python (PySpark) com DataFrames:
+
+```python
+from pyspark.sql import SparkSession
+from pyspark.sql.functions import explode, split, col
+
+spark = SparkSession.builder.appName("contagem").getOrCreate()
+
+linhas = spark.createDataFrame(
+    [("o gato e o rato",), ("o rato e o queijo",)], ["texto"]
+)
+
+palavras = linhas.select(explode(split(col("texto"), " ")).alias("palavra"))
+contagem = palavras.groupBy("palavra").count()
+
+contagem.show()
+```
+
+A função `split` quebra cada linha em palavras, e o `explode` transforma cada palavra
+em uma linha própria. Depois, `groupBy` e `count` somam as ocorrências. Nada é
+executado até a chamada do `show`, que é a **ação**. O resultado mostra "o" com 4
+ocorrências, "e" e "rato" com 2, e "gato" e "queijo" com 1, em alguma ordem. Para
+executar, é preciso ter o PySpark instalado (`pip install pyspark`).
+
+## Spark x Hadoop
+
+Os dois não são rivais diretos, e muitas vezes se complementam.
+
+| | Hadoop (MapReduce) | Spark |
+| --- | --- | --- |
+| Processamento | Em disco, entre as etapas | Em memória sempre que possível |
+| Velocidade | Menor | Em geral maior, principalmente em tarefas iterativas |
+| Tempo real | Não, só em lotes | Quase em tempo real, com pequenos lotes |
+| Armazenamento próprio | Sim (HDFS) | Não; usa HDFS, armazenamento em nuvem etc. |
+
+:::note
+O Spark **não** tem sistema de armazenamento próprio. É comum rodá-lo lendo dados do
+**HDFS** do Hadoop ou de um armazenamento em nuvem. Por isso as duas tecnologias
+costumam conviver: o HDFS guarda, o Spark processa.
+:::
+
+:::tip[Para fixar]
+Pense no Spark como o "motor rápido" e no HDFS como o "depósito". O Spark lê do
+depósito, processa em memória e entrega o resultado, muito mais rápido que o
+MapReduce tradicional em várias tarefas.
+:::
+
+## Onde o Spark é usado
+
+O Spark é muito usado em **engenharia de dados**, para construir pipelines que
+limpam e transformam grandes volumes. Também aparece em **análises exploratórias em
+grande escala**, em **processamento de dados em fluxo**, como eventos de
+aplicativos, e no **treinamento de modelos de Machine Learning** sobre bases que não
+cabem em uma única máquina. Ele também se integra com os conceitos de
+[BI e Data Warehouse](/bi-dw/), já que pode alimentar os repositórios usados em
+análise.
+
+## Revisão
+
+- O **Spark** processa dados distribuídos principalmente **em memória**.
+- É mais rápido que o MapReduce em muitos casos, principalmente em tarefas
+  iterativas.
+- Estruturas de dados: **RDD**, **DataFrame** e **Dataset**.
+- **Transformações** descrevem o que fazer, e **ações** disparam a execução (lazy).
+- Componentes: **Spark SQL**, **Streaming**, **MLlib** e **GraphX**.
+- O Spark não tem armazenamento próprio e costuma usar o HDFS ou a nuvem.
+
+## Exercícios
+
+Tente responder antes de abrir o gabarito.
+
+**1.** Por que o Spark costuma ser mais rápido que o MapReduce?
+
+<details>
+<summary>Ver resposta</summary>
+
+Porque mantém os dados **em memória** entre as etapas, enquanto o MapReduce grava os
+resultados intermediários em disco. O ganho é maior em tarefas iterativas.
+
+</details>
+
+**2.** Qual a diferença entre uma transformação e uma ação no Spark?
+
+<details>
+<summary>Ver resposta</summary>
+
+As **transformações** (como `select` e `filter`) apenas descrevem o que fazer e não
+executam nada na hora. As **ações** (como `show` e `count`) pedem um resultado e
+disparam a execução de tudo o que foi descrito.
+
+</details>
+
+**3.** No exemplo de contar palavras, qual linha dispara a execução?
+
+<details>
+<summary>Ver resposta</summary>
+
+A chamada `contagem.show()`, que é uma **ação**. As linhas anteriores são
+transformações e só descrevem o processamento.
+
+</details>
+
+**4.** O Spark tem sistema de armazenamento próprio? Como ele costuma obter os
+dados?
+
+<details>
+<summary>Ver resposta</summary>
+
+**Não.** Ele costuma ler dados de sistemas como o HDFS do Hadoop ou de
+armazenamento em nuvem.
+
+</details>
+
+**5.** Qual é a função do driver e a dos executores?
+
+<details>
+<summary>Ver resposta</summary>
+
+O **driver** é o programa principal e coordena o trabalho. Os **executores** rodam
+nas máquinas do cluster e processam as partes dos dados.
+
+</details>
+
+## Referências
+
+- [Documentação do Apache Spark](https://spark.apache.org/docs/latest/)
+- Zaharia, M. et al. *Resilient Distributed Datasets: A Fault-Tolerant Abstraction
+  for In-Memory Cluster Computing*. NSDI, 2012.
+- Chambers, B.; Zaharia, M. *Spark: The Definitive Guide*. O'Reilly.
