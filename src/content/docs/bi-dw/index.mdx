@@ -1,0 +1,241 @@
+---
+title: "BI e Data Warehouse: o que são, ETL, OLAP e modelagem dimensional"
+description: Entenda o que é Business Intelligence e Data Warehouse, a diferença entre OLTP e OLAP, o processo ETL, a modelagem dimensional em estrela e flocos de neve, com exemplos e exercícios.
+---
+
+import Mermaid from '../../../components/Mermaid.astro';
+
+**Business Intelligence (BI)** é o conjunto de técnicas, processos e ferramentas que
+transforma dados brutos em informação útil para apoiar **decisões de negócio**. Em
+vez de olhar dados espalhados em vários sistemas, o BI reúne, organiza e apresenta
+indicadores em relatórios e painéis, chamados de *dashboards*.
+
+Para isso funcionar, os dados precisam estar organizados de um jeito que facilite a
+análise. É aí que entra o **Data Warehouse**, o repositório central desses dados. Esta
+página mostra como as peças se encaixam: da origem dos dados até o painel que o
+gestor consulta.
+
+## Conceitos fundamentais
+
+### O que é um Data Warehouse
+
+Um **Data Warehouse (DW)**, ou armazém de dados, é um grande repositório que
+concentra dados de várias fontes da organização, como sistemas de vendas,
+financeiro e atendimento. Esses dados são limpos, padronizados e organizados para
+**análise**, e não para a operação do dia a dia. Costuma guardar também o histórico,
+o que permite comparar o desempenho ao longo do tempo.
+
+### OLTP x OLAP
+
+A distinção entre o banco que opera o negócio e o que o analisa é uma das mais
+importantes da área. Os sistemas **OLTP** (*Online Transaction Processing*) cuidam
+das transações do dia a dia, como registrar uma venda. Os sistemas **OLAP** (*Online
+Analytical Processing*) cuidam das análises, como estudar as vendas do ano inteiro.
+
+| | OLTP (operacional) | OLAP (analítico) |
+| --- | --- | --- |
+| Foco | Transações do dia a dia | Análise e decisão |
+| Exemplo | Registrar uma venda | Analisar as vendas do ano |
+| Operações | Muitas escritas pequenas e rápidas | Poucas leituras, mas grandes e complexas |
+| Onde | Banco transacional | Data Warehouse |
+
+Misturar as duas coisas no mesmo banco costuma dar problema: uma análise pesada pode
+deixar lento o sistema que precisa registrar vendas em tempo real. Por isso o DW é
+um ambiente separado.
+
+## Como funciona
+
+### O caminho dos dados
+
+Os dados percorrem um caminho das fontes até o painel de BI:
+
+<Mermaid code={`flowchart LR
+    S1["Sistemas de vendas"] --> ETL["ETL: extrair, transformar e carregar"]
+    S2["Planilhas e APIs"] --> ETL
+    ETL --> DW[("Data Warehouse")]
+    DW --> OLAP["OLAP: análise por dimensões"]
+    OLAP --> D["Dashboards e relatórios de BI"]
+`} />
+
+### Processo ETL
+
+O **ETL** é o processo que leva os dados das fontes até o Data Warehouse, em três
+etapas. Em **Extract** (extrair), os dados são coletados das fontes, que podem ser
+sistemas, planilhas ou APIs. Em **Transform** (transformar), eles são limpos,
+padronizados e organizados, por exemplo, unificando formatos de data ou corrigindo
+cadastros duplicados. Em **Load** (carregar), os dados tratados são gravados no DW.
+
+:::note
+Existe também o **ELT** (Extract, Load, Transform), em que os dados são carregados
+primeiro e transformados depois, dentro do próprio destino. É comum em ambientes de
+nuvem e de [Big Data](/big-data/), onde há muito poder de processamento disponível.
+:::
+
+### OLAP e cubos de dados
+
+O **OLAP** permite analisar os dados sob várias perspectivas, chamadas de
+**dimensões**, como tempo, produto e região. É comum imaginar os dados como um
+**cubo**, em que cada eixo é uma dimensão. As operações típicas são:
+
+- **Drill down:** descer ao detalhe, como ir do ano para o mês e para o dia.
+- **Roll up:** subir ao resumo, como ir do dia para o mês e para o ano.
+- **Slice e dice:** recortar uma fatia do cubo ou cruzar dimensões, como ver as
+  vendas por região e por produto.
+
+### Modelagem dimensional
+
+O DW costuma ser modelado com **fatos** e **dimensões**. A **tabela fato** guarda as
+medidas numéricas do negócio, como o valor da venda e a quantidade. As **tabelas
+dimensão** guardam o contexto que descreve esses fatos: quando, onde, o quê e para
+quem.
+
+Existem dois esquemas principais. No **esquema estrela** (*star schema*), uma tabela
+fato fica no centro e se liga diretamente às dimensões. É simples e rápido para
+consultar:
+
+<Mermaid code={`flowchart TD
+    F["Fato: vendas (valor, quantidade)"]
+    T["Dimensão: tempo"] --> F
+    P["Dimensão: produto"] --> F
+    C["Dimensão: cliente"] --> F
+    L["Dimensão: loja"] --> F
+`} />
+
+No **esquema floco de neve** (*snowflake*), as dimensões são normalizadas em várias
+tabelas ligadas entre si, por exemplo, separando a categoria do produto em uma
+tabela própria. Isso economiza espaço e evita repetição, mas as consultas precisam
+juntar mais tabelas e ficam mais complexas.
+
+## Exemplo: vendas por ano e categoria
+
+Considere um DW pequeno em estrela. As dimensões são:
+
+| id_tempo | ano |
+| --- | --- |
+| 1 | 2024 |
+| 2 | 2025 |
+
+| id_produto | nome | categoria |
+| --- | --- | --- |
+| 10 | Notebook | Informática |
+| 20 | Caneta | Papelaria |
+
+E a tabela fato de vendas:
+
+| id_tempo | id_produto | valor |
+| --- | --- | --- |
+| 1 | 10 | 3000 |
+| 1 | 20 | 50 |
+| 2 | 10 | 3500 |
+| 2 | 20 | 60 |
+
+Uma consulta SQL que soma o valor por ano e por categoria junta a fato com as
+dimensões:
+
+```sql
+SELECT t.ano, p.categoria, SUM(f.valor) AS total_vendas
+FROM fato_vendas f
+JOIN dim_tempo t ON f.id_tempo = t.id_tempo
+JOIN dim_produto p ON f.id_produto = p.id_produto
+GROUP BY t.ano, p.categoria;
+```
+
+O resultado mostra 3000 e 50 para 2024 (Informática e Papelaria) e 3500 e 60 para
+2025. Se quisermos só o total por ano (um *roll up*), basta tirar a categoria: 3050
+em 2024 e 3560 em 2025. E se quisermos ver cada produto, fazemos o caminho inverso,
+um *drill down*.
+
+## Data Mart e Data Lake
+
+Um **Data Mart** é um pedaço do Data Warehouse focado em uma área específica, como
+um Data Mart só de vendas e outro só de recursos humanos. É menor e mais direcionado,
+e facilita o trabalho de cada área.
+
+Já o **Data Lake** guarda dados brutos, em formatos variados, sem exigir uma
+estrutura prévia. Ele é mais flexível para guardar de tudo, enquanto o DW guarda
+dados já tratados e organizados para análise. Muitas organizações usam os dois.
+
+## Onde BI e DW aparecem
+
+O BI aparece em qualquer organização que acompanha indicadores: vendas por região,
+estoque, desempenho de campanhas, absenteísmo, tempo de atendimento. Ferramentas
+como **Power BI**, **Tableau** e **Metabase** conectam-se ao DW e permitem criar
+painéis interativos. Os indicadores acompanhados são, em geral, os **KPIs**
+explicados em [Dados, atributos e métricas](/analise/dados-atributos-metricas/), e a
+qualidade do que aparece no painel depende da
+[governança de dados](/analise/governanca-de-dados/).
+
+## Revisão
+
+- **BI** transforma dados em informação para apoiar decisões.
+- O **Data Warehouse** concentra dados de várias fontes, organizados para análise.
+- **OLTP** é operacional, e **OLAP** é analítico.
+- O **ETL** extrai, transforma e carrega os dados no DW. No **ELT**, a
+  transformação vem depois.
+- O DW é modelado com **fatos** (medidas) e **dimensões** (contexto), em estrela ou
+  flocos de neve.
+- **Drill down** desce ao detalhe, e **roll up** sobe ao resumo.
+
+## Exercícios
+
+Tente responder antes de abrir o gabarito.
+
+**1.** Qual a diferença entre OLTP e OLAP?
+
+<details>
+<summary>Ver resposta</summary>
+
+O **OLTP** cuida das transações do dia a dia (como registrar uma venda), com muitas
+escritas pequenas. O **OLAP** cuida da análise (como estudar as vendas do ano), com
+leituras grandes e complexas, e funciona sobre o Data Warehouse.
+
+</details>
+
+**2.** O que acontece em cada etapa do ETL?
+
+<details>
+<summary>Ver resposta</summary>
+
+**Extract:** coleta os dados das fontes. **Transform:** limpa, padroniza e organiza
+os dados. **Load:** grava os dados tratados no Data Warehouse.
+
+</details>
+
+**3.** Em um DW de vendas, classifique cada item como fato ou dimensão: (a) valor da
+venda, (b) nome do produto, (c) data da venda, (d) quantidade vendida.
+
+<details>
+<summary>Ver resposta</summary>
+
+(a) **Fato** (medida). (b) **Dimensão** (produto). (c) **Dimensão** (tempo).
+(d) **Fato** (medida).
+
+</details>
+
+**4.** Qual a diferença entre o esquema estrela e o floco de neve?
+
+<details>
+<summary>Ver resposta</summary>
+
+No **estrela**, a tabela fato se liga diretamente às dimensões, o que é simples e
+rápido. No **floco de neve**, as dimensões são normalizadas em várias tabelas, o que
+economiza espaço, mas deixa as consultas mais complexas.
+
+</details>
+
+**5.** Na tabela do exemplo, qual é o total de vendas de 2025? Isso é um roll up ou
+um drill down?
+
+<details>
+<summary>Ver resposta</summary>
+
+3500 + 60 = **3560**. Como somamos as categorias para chegar ao total do ano, é um
+**roll up** (subir ao resumo).
+
+</details>
+
+## Referências
+
+- Kimball, R.; Ross, M. *The Data Warehouse Toolkit*. Wiley.
+- Inmon, W. H. *Building the Data Warehouse*. Wiley.
+- [Documentação do Power BI](https://learn.microsoft.com/pt-br/power-bi/)
