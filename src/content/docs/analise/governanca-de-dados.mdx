@@ -1,0 +1,251 @@
+---
+title: "Governança de dados: o que é, qualidade, papéis e LGPD"
+description: Entenda o que é governança de dados, a qualidade dos dados, os papéis de data owner e steward, os princípios e direitos da LGPD, frameworks como o DAMA-DMBOK, com exemplos e exercícios.
+---
+
+import Mermaid from '../../../components/Mermaid.astro';
+
+**Governança de dados** é o conjunto de políticas, processos, papéis e regras que
+garante que os dados de uma organização sejam **confiáveis, seguros e usados de
+forma responsável**. Ela responde a perguntas como: quem é o responsável por cada
+dado? Quem pode acessá-lo? Como saber se ele está correto? Como protegê-lo e cumprir
+a lei?
+
+Sem governança, cada área guarda e interpreta os dados do seu jeito. O resultado são
+relatórios que se contradizem, decisões baseadas em números duvidosos e risco de
+vazamentos e multas. Com governança, os dados passam a ser tratados como um
+**ativo** da organização, com dono, regras e qualidade conhecida.
+
+## Conceitos fundamentais
+
+### Governança e gestão de dados
+
+Os dois termos andam juntos, mas não são iguais. A **governança** define as regras,
+as responsabilidades e as decisões: quem pode fazer o quê com os dados. A **gestão
+de dados** é a execução do dia a dia, como armazenar, integrar, proteger e entregar
+os dados seguindo essas regras. Em resumo, a governança manda, e a gestão faz.
+
+### Os três pilares
+
+A governança se apoia em três frentes que precisam andar juntas. As **pessoas**, que
+assumem os papéis e as responsabilidades. Os **processos**, que são as políticas e
+os procedimentos, como o de autorizar um acesso ou corrigir um dado errado. E a
+**tecnologia**, que são as ferramentas que apoiam o trabalho, como catálogos de dados
+e controles de acesso.
+
+### Elementos de uma boa governança
+
+- **Políticas e padrões:** regras escritas sobre como os dados são nomeados,
+  guardados, compartilhados e descartados.
+- **Metadados e catálogo de dados:** informação sobre os dados (o que significa cada
+  campo, quem é o dono, de onde veio), organizada para que qualquer pessoa encontre e
+  entenda o que existe.
+- **Linhagem de dados (*data lineage*):** o caminho que o dado percorreu, da origem
+  até o relatório. Permite descobrir de onde vem um número e o que muda se uma fonte
+  for alterada.
+- **Classificação:** separar os dados por nível de sensibilidade, como público,
+  interno e confidencial, para aplicar a proteção adequada a cada um.
+- **Ciclo de vida:** os dados são criados, usados, armazenados, arquivados e, em
+  algum momento, descartados. A governança define o que fazer em cada fase.
+
+## Qualidade de dados
+
+Dado ruim leva a decisão ruim. A qualidade dos dados é avaliada por dimensões:
+
+| Dimensão | Pergunta que responde |
+| --- | --- |
+| **Precisão** | O dado reflete a realidade? |
+| **Completude** | Há campos faltando? |
+| **Consistência** | O mesmo dado se contradiz entre sistemas? |
+| **Atualidade** | O dado está atualizado? |
+| **Unicidade** | Há registros duplicados? |
+
+### Exemplo: um cadastro com problemas
+
+Veja um cadastro de clientes que parece normal, mas tem falhas de qualidade:
+
+| id | nome | email | telefone |
+| --- | --- | --- | --- |
+| 1 | Ana Silva | ana@email.com | (11) 91234-5678 |
+| 2 | ana silva | ana@email.com | 11912345678 |
+| 3 | Bruno Lima | | (21) 98765-4321 |
+
+Os registros 1 e 2 são a **mesma pessoa** (problema de **unicidade**), e o telefone
+está em dois formatos diferentes (problema de **consistência**). O registro 3 não
+tem e-mail (problema de **completude**). Cada um desses problemas distorce análises,
+como contar dois clientes onde há apenas um. Governança de dados define quem
+corrige, como e com que regras.
+
+## Papéis típicos
+
+A governança define responsáveis claros pelos dados, cada um com uma função:
+
+<Mermaid code={`flowchart TD
+    C["Comitê de governança: define políticas e prioridades"] --> O["Data Owner: responde pelo dado e pelas regras de uso"]
+    O --> S["Data Steward: cuida da qualidade no dia a dia"]
+    O --> T["Data Custodian: cuida da parte técnica e da segurança"]
+`} />
+
+O **Data Owner** (proprietário) responde pelo dado e pelas regras de uso de uma área,
+em geral um gestor de negócio. O **Data Steward** (curador) cuida da qualidade e do
+uso correto no dia a dia, definindo, por exemplo, o significado de cada campo. O
+**Data Custodian** (custodiante) cuida da parte técnica, como armazenamento, backup e
+segurança, e normalmente é da área de TI.
+
+## Privacidade e LGPD
+
+No Brasil, a **LGPD (Lei Geral de Proteção de Dados, Lei nº 13.709/2018)** regula o
+tratamento de **dados pessoais**, que são as informações relacionadas a uma pessoa
+natural identificada ou identificável. Ela se aplica a qualquer operação com esses
+dados, como coletar, armazenar, usar e compartilhar.
+
+### Conceitos centrais
+
+O **titular** é a pessoa a quem os dados se referem. O **dado pessoal sensível** é uma
+categoria com proteção reforçada, como dados de saúde, origem racial, religião e
+biometria. Entre os agentes de tratamento, o **controlador** decide como e por que os
+dados são tratados, o **operador** os trata em nome do controlador e o
+**encarregado** (também chamado de DPO) faz a ponte entre a organização, os titulares
+e a **ANPD**, a Autoridade Nacional de Proteção de Dados, que fiscaliza o
+cumprimento da lei.
+
+### Bases legais
+
+Todo tratamento precisa de uma justificativa, chamada de **base legal**. Entre elas
+estão o consentimento do titular, o cumprimento de obrigação legal, a execução de
+contrato e o legítimo interesse. O consentimento é só uma das possibilidades, e não a
+única.
+
+### Princípios
+
+A lei define princípios que devem orientar todo tratamento, entre eles:
+
+- **Finalidade:** os dados são usados para um propósito claro e informado.
+- **Necessidade:** coleta-se apenas o mínimo necessário.
+- **Transparência:** o titular sabe como seus dados são usados.
+- **Segurança:** adotam-se medidas para proteger os dados.
+- **Não discriminação:** os dados não podem ser usados para fins discriminatórios.
+
+### Direitos do titular
+
+O titular pode, entre outros direitos, confirmar se há tratamento de seus dados,
+acessá-los, corrigir dados incompletos ou desatualizados, pedir a eliminação de dados
+tratados com base no consentimento, solicitar a portabilidade e revogar o
+consentimento.
+
+:::note
+A LGPD é inspirada na **GDPR**, a lei de proteção de dados da União Europeia. As
+duas colocam o titular no centro e exigem transparência sobre como os dados são
+usados.
+:::
+
+## Frameworks
+
+O mais conhecido é o **DAMA-DMBOK** (*Data Management Body of Knowledge*), publicado
+pela associação DAMA International. Ele organiza a gestão de dados em áreas de
+conhecimento, como governança, qualidade, segurança, metadados e arquitetura, e serve
+de referência para estruturar um programa de governança.
+
+## Como começar
+
+Implantar governança não exige começar por tudo. Um caminho comum é definir os
+objetivos (por exemplo, melhorar a qualidade dos cadastros ou cumprir a LGPD),
+identificar os dados mais críticos, nomear donos e curadores para eles, escrever as
+políticas básicas e passar a medir a qualidade. Com o tempo, o escopo cresce. O
+fundamental é que a liderança patrocine a iniciativa, o que também sustenta uma
+cultura de dados, como mostra [Fluência em dados](/analise/fluencia-de-dados/).
+
+## Onde a governança aparece
+
+A governança de dados é importante em qualquer organização que depende de dados para
+decidir. Em **bancos e saúde**, onde há dados sensíveis e muita regulação, ela é
+praticamente obrigatória. Em projetos de [BI e Data Warehouse](/bi-dw/), define de
+onde vêm os números do painel e quem responde por eles. Em
+[Big Data](/big-data/) e em [Machine Learning](/machine-learning/), a qualidade e a
+procedência dos dados determinam a confiabilidade dos resultados.
+
+## Revisão
+
+- **Governança de dados** define políticas, papéis e processos para que os dados
+  sejam confiáveis, seguros e usados de forma responsável.
+- A **governança** define as regras, e a **gestão de dados** as executa.
+- A **qualidade** é avaliada por precisão, completude, consistência, atualidade e
+  unicidade.
+- Papéis: **Data Owner**, **Data Steward** e **Data Custodian**.
+- A **LGPD** regula o tratamento de dados pessoais e exige base legal, finalidade,
+  necessidade, transparência e segurança.
+- O **DAMA-DMBOK** é o framework de referência para a gestão de dados.
+
+## Exercícios
+
+Tente responder antes de abrir o gabarito.
+
+**1.** Qual a diferença entre governança de dados e gestão de dados?
+
+<details>
+<summary>Ver resposta</summary>
+
+A **governança** define as regras, as responsabilidades e as decisões sobre os
+dados. A **gestão de dados** executa o dia a dia (armazenar, integrar, proteger e
+entregar) seguindo essas regras.
+
+</details>
+
+**2.** No cadastro de clientes do exemplo, que problemas de qualidade aparecem?
+
+<details>
+<summary>Ver resposta</summary>
+
+Os registros 1 e 2 são a mesma pessoa (**unicidade**), os telefones estão em
+formatos diferentes (**consistência**) e o registro 3 não tem e-mail
+(**completude**).
+
+</details>
+
+**3.** Qual a função de um Data Owner, de um Data Steward e de um Data Custodian?
+
+<details>
+<summary>Ver resposta</summary>
+
+O **Data Owner** responde pelo dado e pelas regras de uso. O **Data Steward** cuida
+da qualidade e do uso correto no dia a dia. O **Data Custodian** cuida da parte
+técnica (armazenamento, backup e segurança).
+
+</details>
+
+**4.** O consentimento é a única base legal para tratar dados pessoais na LGPD?
+
+<details>
+<summary>Ver resposta</summary>
+
+**Não.** Há outras bases legais, como o cumprimento de obrigação legal, a execução
+de contrato e o legítimo interesse. O consentimento é só uma delas.
+
+</details>
+
+**5.** O que é a ANPD?
+
+<details>
+<summary>Ver resposta</summary>
+
+A **Autoridade Nacional de Proteção de Dados**, órgão que fiscaliza o cumprimento da
+LGPD.
+
+</details>
+
+**6.** O que é a linhagem de dados e para que serve?
+
+<details>
+<summary>Ver resposta</summary>
+
+É o caminho que o dado percorreu, da origem até o relatório. Serve para descobrir de
+onde vem um número e o que muda caso uma fonte seja alterada.
+
+</details>
+
+## Referências
+
+- [Lei nº 13.709/2018 (LGPD)](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm)
+- [Autoridade Nacional de Proteção de Dados (ANPD)](https://www.gov.br/anpd/pt-br)
+- DAMA International. *DAMA-DMBOK: Data Management Body of Knowledge*. Technics
+  Publications.
