@@ -1,0 +1,170 @@
+---
+title: "Modelos de serviço em nuvem: IaaS, PaaS e SaaS"
+description: Entenda as diferenças entre IaaS, PaaS e SaaS, quem gerencia cada camada, exemplos de cada modelo, a responsabilidade do cliente e exercícios.
+---
+
+import Mermaid from '../../../components/Mermaid.astro';
+
+Os **modelos de serviço** da computação em nuvem respondem a uma pergunta simples:
+**o que o provedor entrega?** Em um extremo, ele entrega só a infraestrutura básica
+e o cliente monta o resto. No outro, entrega o software pronto, e o cliente apenas
+usa. Entre os dois há um meio-termo. O NIST define os três modelos principais: IaaS,
+PaaS e SaaS.
+
+<Mermaid code={`flowchart LR
+    I["IaaS: mais controle, mais trabalho"] --> P["PaaS: equilíbrio"]
+    P --> S["SaaS: menos controle, mais comodidade"]
+`} />
+
+## Conceitos fundamentais
+
+### IaaS: infraestrutura como serviço
+
+No **IaaS** (*Infrastructure as a Service*), o provedor entrega a infraestrutura
+básica: processamento, armazenamento e redes, em geral como máquinas virtuais. O
+cliente instala e gerencia o sistema operacional, o *middleware* e as aplicações.
+É o modelo com mais liberdade e também com mais trabalho.
+
+- **Exemplos:** Amazon EC2, Google Compute Engine, Azure Virtual Machines.
+- **Quem costuma usar:** profissionais de infraestrutura e administradores de
+  sistemas.
+- **Analogia:** você aluga o terreno e a estrutura e constrói a casa do seu jeito.
+
+### PaaS: plataforma como serviço
+
+No **PaaS** (*Platform as a Service*), o provedor entrega uma plataforma pronta
+para desenvolver e executar aplicações. Ele cuida do sistema operacional, do
+ambiente de execução e da infraestrutura. O cliente cuida só da aplicação e dos
+dados, e por isso consegue publicar um sistema sem se preocupar com servidores.
+
+- **Exemplos:** Google App Engine, Heroku, Azure App Service.
+- **Quem costuma usar:** desenvolvedores de software.
+- **Analogia:** você aluga uma cozinha equipada e só precisa cozinhar.
+
+### SaaS: software como serviço
+
+No **SaaS** (*Software as a Service*), o provedor entrega o software pronto,
+acessado em geral pelo navegador. O cliente apenas usa, sem se preocupar com
+instalação, atualização ou infraestrutura.
+
+- **Exemplos:** Gmail, Google Docs, Microsoft 365, Dropbox.
+- **Quem costuma usar:** usuários finais, de pessoas a empresas inteiras.
+- **Analogia:** você vai a um restaurante, escolhe e come.
+
+## Como funciona: quem gerencia o que
+
+A diferença entre os modelos está em **quem cuida de cada camada** da pilha
+tecnológica. Quanto mais o provedor entrega pronto, menos o cliente precisa gerenciar:
+
+| Camada | IaaS | PaaS | SaaS |
+| --- | --- | --- | --- |
+| Aplicação | Cliente | Cliente | **Provedor** |
+| Dados (conteúdo e configuração) | Cliente | Cliente | Cliente |
+| Ambiente de execução e middleware | Cliente | **Provedor** | **Provedor** |
+| Sistema operacional | Cliente | **Provedor** | **Provedor** |
+| Virtualização, servidores, armazenamento e rede | **Provedor** | **Provedor** | **Provedor** |
+
+Repare na linha dos dados: em nenhum dos modelos a responsabilidade por eles passa
+integralmente ao provedor. Mesmo em um SaaS como o Gmail, o cliente é responsável
+pelo conteúdo que guarda, pelas senhas e pelas permissões que concede. Esse é o
+**modelo de responsabilidade compartilhada**, explicado em
+[Conceitos básicos](/nuvem/conceitos/).
+
+:::tip[Para entender]
+Quanto mais "para baixo" na pilha o provedor gerencia, mais controle o cliente
+perde e menos preocupação operacional ele tem. **IaaS** é mais controle e mais
+trabalho. **SaaS** é menos controle e mais comodidade.
+:::
+
+Existem variações dessa lógica, às vezes chamadas de "XaaS" (qualquer coisa como
+serviço). Um exemplo é o **FaaS** (*Function as a Service*), em que o cliente envia
+apenas pequenas funções de código e o provedor cuida de executá-las quando
+necessário. Os três modelos acima são, porém, a base da classificação.
+
+## Exemplo: um mesmo sistema nos três modelos
+
+Imagine que uma empresa precisa de um sistema de e-mail corporativo. Há três
+caminhos, um para cada modelo.
+
+No **IaaS**, ela aluga máquinas virtuais, instala o sistema operacional, instala e
+configura um servidor de e-mail e cuida das atualizações. Tem total liberdade e
+total responsabilidade.
+
+No **PaaS**, ela desenvolve o sistema de e-mail com uma plataforma do provedor, que
+já cuida do servidor e do ambiente de execução. Ela só se preocupa com o código da
+aplicação.
+
+No **SaaS**, ela contrata um serviço de e-mail pronto. Só cria as contas dos
+funcionários e usa. O trabalho de manter tudo funcionando é do provedor.
+
+## Revisão
+
+- Os **modelos de serviço** dizem o que o provedor entrega.
+- **IaaS:** infraestrutura (máquinas, armazenamento, redes). O cliente gerencia SO,
+  middleware e aplicações.
+- **PaaS:** plataforma para desenvolver e executar aplicações. O cliente cuida da
+  aplicação e dos dados.
+- **SaaS:** software pronto. O cliente usa e cuida dos seus dados e acessos.
+- Em todos os modelos, os **dados** continuam sendo responsabilidade do cliente.
+
+## Exercícios
+
+Tente responder antes de abrir o gabarito.
+
+**1.** Qual a diferença entre IaaS, PaaS e SaaS?
+
+<details>
+<summary>Ver resposta</summary>
+
+No **IaaS**, o provedor entrega a infraestrutura básica. No **PaaS**, entrega uma
+plataforma para desenvolver e executar aplicações. No **SaaS**, entrega o software
+pronto para uso.
+
+</details>
+
+**2.** Em qual modelo se enquadra o Gmail? Justifique.
+
+<details>
+<summary>Ver resposta</summary>
+
+**SaaS.** O provedor entrega o software pronto, acessado pelo navegador, e o
+cliente apenas o usa, sem cuidar de infraestrutura ou instalação.
+
+</details>
+
+**3.** Uma equipe de desenvolvimento publica o código de uma aplicação em uma
+plataforma que cuida do servidor e do ambiente de execução. Qual é o modelo?
+
+<details>
+<summary>Ver resposta</summary>
+
+**PaaS.** O provedor gerencia o sistema operacional e o ambiente de execução, e a
+equipe cuida só da aplicação e dos dados.
+
+</details>
+
+**4.** Em um modelo PaaS, quem gerencia o sistema operacional?
+
+<details>
+<summary>Ver resposta</summary>
+
+O **provedor**. No PaaS ele cuida do sistema operacional e do ambiente de
+execução, e o cliente cuida da aplicação e dos dados.
+
+</details>
+
+**5.** Em qual modelo o cliente tem mais controle e também mais trabalho?
+
+<details>
+<summary>Ver resposta</summary>
+
+No **IaaS**, porque o cliente gerencia o sistema operacional, o middleware e as
+aplicações.
+
+</details>
+
+## Referências
+
+- [NIST SP 800-145: The NIST Definition of Cloud Computing](https://csrc.nist.gov/pubs/sp/800/145/final)
+- Armbrust, M. et al. *A View of Cloud Computing*. Communications of the ACM,
+  v. 53, n. 4, 2010.
