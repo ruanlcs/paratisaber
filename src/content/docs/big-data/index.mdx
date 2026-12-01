@@ -1,0 +1,178 @@
+---
+title: "Big Data: o que é, os Vs e o processamento distribuído"
+description: Entenda o que é Big Data, as características conhecidas como os Vs, por que é preciso processamento distribuído e como Hadoop e Spark se encaixam, com exemplos e exercícios.
+---
+
+import Mermaid from '../../../components/Mermaid.astro';
+
+**Big Data** se refere a conjuntos de dados tão grandes, rápidos ou variados que as
+ferramentas tradicionais, como um único banco de dados relacional, não conseguem
+armazená-los nem processá-los de forma eficiente. A solução passa por **distribuir**
+o trabalho entre vários computadores.
+
+O termo não designa um programa ou uma tecnologia específica. Ele descreve um
+desafio, e um conjunto de técnicas e ferramentas criadas para enfrentá-lo. Redes
+sociais, sensores, compras online e aplicativos geram dados o tempo todo, e quem
+sabe tirar valor deles ganha uma vantagem importante.
+
+## Conceitos fundamentais
+
+### Os Vs do Big Data
+
+O conceito costuma ser explicado por características que começam com a letra V:
+
+<Mermaid code={`flowchart TD
+    B["Big Data"] --> V1["Volume"]
+    B --> V2["Velocidade"]
+    B --> V3["Variedade"]
+    B --> V4["Veracidade"]
+    B --> V5["Valor"]
+`} />
+
+O **volume** é a quantidade massiva de dados, medida em terabytes e petabytes. A
+**velocidade** é a rapidez com que os dados são gerados e precisam ser processados,
+como os dados em tempo real. A **variedade** é a diversidade de formatos: dados
+estruturados (tabelas), semiestruturados (JSON, XML) e não estruturados (textos,
+imagens, vídeos), como explicado em
+[Dados, atributos e métricas](/analise/dados-atributos-metricas/). A **veracidade**
+é a confiabilidade e a qualidade dos dados. O **valor** é o que de útil se consegue
+extrair deles, e é o que justifica todo o esforço.
+
+:::note
+O conceito começou com três Vs (volume, velocidade e variedade). Outros foram
+sendo acrescentados ao longo do tempo, como veracidade e valor, e algumas listas têm
+mais ainda. O número exato varia conforme a fonte.
+:::
+
+### Por que precisa ser diferente
+
+Quando os dados não cabem em uma única máquina, há duas estratégias. **Escalar
+verticalmente** é comprar uma máquina mais potente, o que tem um limite físico e fica
+muito caro. **Escalar horizontalmente** é somar várias máquinas comuns trabalhando
+juntas, em um *cluster*. É essa segunda estratégia que sustenta o Big Data.
+
+No **processamento distribuído**, o trabalho é quebrado em pedaços, cada máquina
+processa uma parte e os resultados são combinados no final. Isso traz desafios
+próprios, como coordenar as máquinas e continuar funcionando quando uma delas falha.
+
+## Como funciona
+
+### O caminho dos dados
+
+Em uma arquitetura típica de Big Data, os dados percorrem um caminho das fontes até
+as análises:
+
+<Mermaid code={`flowchart LR
+    F["Fontes: aplicativos, sensores, redes sociais"] --> I["Ingestão"]
+    I --> A[("Armazenamento distribuído")]
+    A --> P["Processamento distribuído"]
+    P --> U["Análise, BI e Machine Learning"]
+`} />
+
+A **ingestão** coleta os dados das fontes, em lotes ou em fluxo contínuo. O
+**armazenamento distribuído**, como o HDFS ou os armazenamentos em nuvem, guarda os
+dados espalhados por várias máquinas. O **processamento distribuído** os transforma
+e analisa. E o resultado alimenta **relatórios, painéis de BI** e **modelos de
+Machine Learning**.
+
+### O ecossistema
+
+Duas tecnologias aparecem em quase todo estudo de Big Data e costumam trabalhar
+juntas:
+
+- **[Hadoop](/big-data/hadoop/):** o pioneiro do processamento distribuído, com
+  armazenamento (HDFS) e processamento (MapReduce).
+- **[Spark](/big-data/spark/):** mais recente e rápido, processa principalmente em
+  memória e é amplamente usado para muitas tarefas.
+
+Além delas, existem bancos NoSQL para dados variados (veja
+[SGBDs](/banco-de-dados/sgbds/)), ferramentas de mensagens para dados em fluxo, como
+o Apache Kafka, e serviços de Big Data oferecidos pelos provedores de
+[nuvem](/nuvem/).
+
+## Exemplo
+
+Considere uma rede de lojas com milhões de vendas por dia, mais os cliques de seu
+site e os dados de sensores de estoque. Esses dados têm **volume** grande, chegam em
+alta **velocidade** e vêm em muitos formatos (tabelas de vendas, registros de
+cliques em texto, leituras de sensores), ou seja, têm **variedade**.
+
+Um banco relacional único teria dificuldade para absorver tudo isso. Com uma
+arquitetura de Big Data, os dados são guardados de forma distribuída e processados
+em paralelo. A equipe de análise pode então descobrir, por exemplo, quais produtos
+vendem juntos, prever a demanda de cada loja ou detectar fraudes. É o **valor** que
+justifica o investimento.
+
+## Desafios
+
+Trabalhar com Big Data traz cuidados. A **qualidade dos dados** importa muito:
+volume não compensa dado ruim, e a veracidade é um dos Vs justamente por isso. A
+**privacidade e a segurança** exigem atenção, principalmente com dados pessoais e
+com leis como a LGPD. Os **custos** de armazenamento e processamento precisam ser
+acompanhados. E há a **falta de profissionais** com as habilidades necessárias.
+Veja mais em [Governança de dados](/analise/governanca-de-dados/).
+
+## Revisão
+
+- **Big Data** são dados grandes, rápidos ou variados demais para ferramentas
+  tradicionais.
+- Os **Vs** incluem volume, velocidade, variedade, veracidade e valor.
+- A solução é o **processamento distribuído**, com **escalonamento horizontal** em
+  um cluster.
+- **Hadoop** (HDFS e MapReduce) e **Spark** são as tecnologias centrais do
+  ecossistema.
+- Qualidade, privacidade e custo são desafios importantes.
+
+## Exercícios
+
+Tente responder antes de abrir o gabarito.
+
+**1.** Cite os cinco Vs do Big Data apresentados nesta página.
+
+<details>
+<summary>Ver resposta</summary>
+
+Volume, velocidade, variedade, veracidade e valor.
+
+</details>
+
+**2.** Qual a diferença entre escalar verticalmente e horizontalmente?
+
+<details>
+<summary>Ver resposta</summary>
+
+**Verticalmente** é usar uma máquina mais potente, o que tem limite e fica caro.
+**Horizontalmente** é somar várias máquinas comuns trabalhando juntas em um cluster,
+que é a base do Big Data.
+
+</details>
+
+**3.** Uma empresa recebe dados em tabelas, textos e vídeos. Qual V isso ilustra?
+
+<details>
+<summary>Ver resposta</summary>
+
+A **variedade**, que é a diversidade de formatos dos dados (estruturados,
+semiestruturados e não estruturados).
+
+</details>
+
+**4.** Qual é a relação entre Hadoop e Spark?
+
+<details>
+<summary>Ver resposta</summary>
+
+São tecnologias centrais do ecossistema que costumam se complementar. O Hadoop
+oferece armazenamento (HDFS) e processamento (MapReduce). O Spark processa
+principalmente em memória, mais rápido em muitas tarefas, e costuma usar o HDFS como
+fonte dos dados.
+
+</details>
+
+## Referências
+
+- Laney, D. *3D Data Management: Controlling Data Volume, Velocity and Variety*.
+  META Group, 2001.
+- Marz, N.; Warren, J. *Big Data: Principles and Best Practices of Scalable
+  Realtime Data Systems*. Manning.
+- White, T. *Hadoop: The Definitive Guide*. O'Reilly.
