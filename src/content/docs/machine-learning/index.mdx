@@ -1,0 +1,229 @@
+---
+title: "Machine Learning: o que é, tipos de aprendizado e como avaliar um modelo"
+description: Entenda o que é Machine Learning, os tipos de aprendizado, o fluxo de um projeto, overfitting, métricas como precisão e recall, com exemplo em Python e exercícios.
+---
+
+import Mermaid from '../../../components/Mermaid.astro';
+
+**Machine Learning**, ou aprendizado de máquina, é a área da inteligência artificial
+em que o computador **aprende padrões a partir de dados**, em vez de seguir regras
+escritas manualmente por uma pessoa. Mostramos muitos exemplos ao algoritmo, e ele
+ajusta o próprio comportamento para fazer boas previsões sobre dados que nunca viu.
+
+Pense no filtro de spam. Escrever à mão todas as regras que separam um e-mail
+legítimo de um spam seria interminável, e os golpistas mudariam de truque o tempo
+todo. Com Machine Learning, treinamos um modelo com milhares de e-mails já
+marcados como "spam" ou "não spam", e ele aprende sozinho o que os distingue.
+
+## Conceitos fundamentais
+
+### O fluxo de um projeto
+
+Um projeto de Machine Learning segue, em geral, um caminho com etapas que se
+repetem até o resultado ser bom o bastante:
+
+<Mermaid code={`flowchart LR
+    A["Coletar os dados"] --> B["Preparar os dados"]
+    B --> C["Dividir em treino e teste"]
+    C --> D["Treinar o modelo"]
+    D --> E["Avaliar o modelo"]
+    E --> F["Usar o modelo"]
+    E -.->|"resultado ruim: ajustar"| B
+`} />
+
+Boa parte do tempo vai para coletar e preparar os dados, porque o modelo só é tão
+bom quanto os dados em que aprende. É a mesma preparação descrita no processo KDD,
+em [Mineração de dados](/analise/mineracao-de-dados/).
+
+### Tipos de aprendizado
+
+No **aprendizado supervisionado**, o modelo aprende com dados **rotulados**, em que
+a resposta certa já é conhecida. Ele se divide em duas tarefas. Na **classificação**,
+o resultado é uma categoria, como spam ou não spam. Na **regressão**, o resultado é
+um número, como o preço de um imóvel.
+
+No **aprendizado não supervisionado**, o modelo recebe dados **sem rótulos** e busca
+estrutura por conta própria. O exemplo mais comum é o **agrupamento**, que junta
+itens parecidos, como a segmentação de clientes. Outra tarefa é a **redução de
+dimensionalidade**, que resume muitas variáveis em poucas.
+
+No **aprendizado por reforço**, um agente aprende por **tentativa e erro**,
+recebendo recompensas ou punições conforme suas ações. É usado em jogos, em robótica
+e no controle de sistemas.
+
+### Algoritmos comuns
+
+| Algoritmo | Tipo | Uso típico |
+| --- | --- | --- |
+| Regressão linear | Supervisionado | Prever valores numéricos |
+| Regressão logística | Supervisionado | Classificação em duas classes |
+| Árvore de decisão | Supervisionado | Classificação e regressão |
+| KNN (vizinhos mais próximos) | Supervisionado | Classificação pela vizinhança |
+| K-means | Não supervisionado | Agrupamento |
+
+## Como funciona
+
+### Treino, validação e teste
+
+Se o modelo for avaliado com os mesmos dados em que aprendeu, a nota será
+enganosamente boa, como um aluno que decora a prova. Por isso os dados são
+divididos. O conjunto de **treino** é aquele em que o modelo aprende. O de
+**validação** serve para ajustar escolhas e parâmetros sem "contaminar" a avaliação
+final. O de **teste** só é usado no fim, para medir o desempenho em dados que o
+modelo nunca viu.
+
+### Overfitting e underfitting
+
+Dois problemas aparecem com frequência. No **overfitting** (sobreajuste), o modelo
+"decora" os dados de treino, inclusive o ruído, e vai mal em dados novos. É o caso
+de um desempenho ótimo no treino e ruim no teste. No **underfitting** (subajuste),
+o modelo é simples demais e nem no treino aprende bem. O objetivo é o equilíbrio: um
+modelo que **generaliza**.
+
+### Métricas de avaliação
+
+Em classificação, comparamos as previsões com as respostas reais. Quatro contagens
+resumem os resultados, tomando "spam" como a classe positiva: **verdadeiros
+positivos** (spam previsto como spam), **falsos positivos** (e-mail legítimo
+previsto como spam), **falsos negativos** (spam previsto como legítimo) e
+**verdadeiros negativos** (legítimo previsto como legítimo). A partir delas:
+
+- **Acurácia:** proporção de acertos no total.
+- **Precisão:** dos que o modelo disse serem positivos, quantos eram mesmo.
+- **Recall (revocação):** dos positivos reais, quantos o modelo encontrou.
+- **F1-score:** média equilibrada entre precisão e recall.
+
+### Exemplo: avaliando um filtro de spam
+
+Um filtro foi testado com 100 e-mails, dos quais 10 eram spam. Ele acertou 8 spams,
+deixou passar 2 e marcou 4 e-mails legítimos como spam por engano. Logo, são 8
+verdadeiros positivos, 2 falsos negativos, 4 falsos positivos e 86 verdadeiros
+negativos (os 90 legítimos menos os 4 erros).
+
+- **Acurácia:** (8 + 86) / 100 = **94%**.
+- **Precisão:** 8 / (8 + 4) = **66,7%**. Quando o filtro diz que é spam, acerta em
+  dois de cada três casos.
+- **Recall:** 8 / (8 + 2) = **80%**. Ele encontra 8 de cada 10 spams.
+- **F1-score:** 2 × 0,667 × 0,8 / (0,667 + 0,8) ≈ **72,7%**.
+
+:::note
+A acurácia pode enganar quando as classes são muito desbalanceadas. Se 99% dos
+e-mails não são spam, um modelo que sempre responde "não é spam" acerta 99%, mas é
+inútil. Por isso olhamos também a precisão e o recall.
+:::
+
+## Exemplo com código
+
+O código abaixo treina uma regressão linear com scikit-learn para prever a nota de
+um aluno a partir das horas de estudo. Os dados são inventados e seguem uma relação
+exata, só para mostrar a ideia.
+
+```python
+from sklearn.linear_model import LinearRegression
+
+X = [[1], [2], [3], [4]]   # horas de estudo
+y = [3, 5, 7, 9]           # nota na prova
+
+modelo = LinearRegression()
+modelo.fit(X, y)                  # aprende a relação entre X e y
+
+print(modelo.predict([[5]]))      # previsão para 5 horas: cerca de 11
+```
+
+O `fit` treina o modelo, que descobre que a nota sobe 2 pontos a cada hora de estudo
+e vale 1 com zero horas. O `predict` usa essa relação para estimar a nota de quem
+estudou 5 horas. Para executar, instale a biblioteca com `pip install scikit-learn`.
+
+## Cuidados e ética
+
+Modelos aprendem com os dados que recebem, inclusive com os **vieses** que existirem
+neles. Um modelo treinado com dados históricos que favoreciam um grupo pode repetir
+essa injustiça. Além disso, é preciso respeitar a privacidade e leis como a LGPD ao
+usar dados pessoais. Veja [Governança de dados](/analise/governanca-de-dados/).
+
+## Onde o Machine Learning aparece
+
+O Machine Learning está por trás de recomendações de filmes e produtos, de filtros de
+spam, de detecção de fraudes em cartões, de reconhecimento de imagens e de voz e de
+tradutores automáticos. Ele é a base de áreas como o
+[Processamento de Linguagem Natural](/pln/) e se conecta à análise de grandes
+volumes em [Big Data](/big-data/). Em Python, as bibliotecas mais usadas são
+**scikit-learn**, **TensorFlow** e **PyTorch**.
+
+## Revisão
+
+- **Machine Learning** é aprender padrões a partir de dados, sem regras escritas à
+  mão.
+- Os tipos de aprendizado são **supervisionado**, **não supervisionado** e **por
+  reforço**.
+- Os dados são divididos em **treino**, **validação** e **teste**.
+- **Overfitting** é decorar o treino. **Underfitting** é não aprender nem o treino.
+- **Precisão** e **recall** complementam a acurácia, principalmente com classes
+  desbalanceadas.
+- Modelos podem reproduzir **vieses** dos dados.
+
+## Exercícios
+
+Tente responder antes de abrir o gabarito.
+
+**1.** Qual a diferença entre aprendizado supervisionado e não supervisionado?
+
+<details>
+<summary>Ver resposta</summary>
+
+No **supervisionado**, o modelo aprende com dados rotulados, em que a resposta certa
+é conhecida. No **não supervisionado**, os dados não têm rótulos e o modelo busca
+estrutura por conta própria, como grupos.
+
+</details>
+
+**2.** Prever o preço de um imóvel é classificação ou regressão? E decidir se um
+e-mail é spam?
+
+<details>
+<summary>Ver resposta</summary>
+
+Prever o preço é **regressão**, pois o resultado é um número. Decidir se um e-mail é
+spam é **classificação**, pois o resultado é uma categoria.
+
+</details>
+
+**3.** Um modelo tem desempenho ótimo nos dados de treino e ruim nos dados de teste.
+Qual problema ocorreu?
+
+<details>
+<summary>Ver resposta</summary>
+
+**Overfitting** (sobreajuste): o modelo decorou os dados de treino e não generaliza
+para dados novos.
+
+</details>
+
+**4.** Um classificador acertou 6 positivos, deixou passar 4 e marcou 2 negativos
+como positivos. Quais são a precisão e o recall?
+
+<details>
+<summary>Ver resposta</summary>
+
+São 6 verdadeiros positivos, 4 falsos negativos e 2 falsos positivos. A **precisão**
+é 6 / (6 + 2) = **75%**. O **recall** é 6 / (6 + 4) = **60%**.
+
+</details>
+
+**5.** Por que não se deve avaliar um modelo apenas com os dados de treino?
+
+<details>
+<summary>Ver resposta</summary>
+
+Porque o resultado seria enganosamente bom: o modelo já viu esses dados. A avaliação
+confiável usa dados de teste, que ele nunca viu, para medir se generaliza.
+
+</details>
+
+## Referências
+
+- Géron, A. *Mãos à obra: aprendizado de máquina com Scikit-Learn, Keras e
+  TensorFlow*. Alta Books.
+- Russell, S.; Norvig, P. *Artificial Intelligence: A Modern Approach*. Pearson.
+- Mitchell, T. *Machine Learning*. McGraw-Hill.
+- [Documentação do scikit-learn](https://scikit-learn.org/stable/)
