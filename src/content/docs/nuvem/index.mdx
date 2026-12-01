@@ -1,0 +1,113 @@
+---
+title: "Computação em nuvem: o que é, características e modelos"
+description: Entenda o que é computação em nuvem segundo o NIST, com as cinco características essenciais, os três modelos de serviço e os quatro modelos de implantação, e veja por onde começar.
+---
+
+import Mermaid from '../../../components/Mermaid.astro';
+
+A **computação em nuvem** (*cloud computing*) é um modelo em que recursos de
+computação, como servidores, armazenamento, redes, aplicações e serviços, são
+acessados pela rede, sob demanda, a partir de um conjunto compartilhado mantido por
+um provedor. Esses recursos podem ser criados e liberados rapidamente, com pouco
+esforço de gerenciamento e sem precisar conversar com uma pessoa do provedor.
+
+Uma boa analogia é a energia elétrica. Quase ninguém constrói a própria usina:
+liga-se na rede, usa o que precisa e paga pelo consumo. Na nuvem acontece algo
+parecido com a computação. Em vez de comprar e manter servidores, a organização
+usa os do provedor e paga conforme o uso.
+
+## Conceitos fundamentais
+
+A definição mais usada no mundo vem do **NIST** (National Institute of Standards
+and Technology), um instituto de padrões dos Estados Unidos. Ele organiza a
+computação em nuvem em três eixos, que respondem a três perguntas diferentes:
+
+<Mermaid code={`flowchart TD
+    N["Computação em nuvem (NIST)"] --> C["5 características essenciais"]
+    N --> S["3 modelos de serviço: IaaS, PaaS e SaaS"]
+    N --> I["4 modelos de implantação: pública, privada, híbrida e comunitária"]
+`} />
+
+**As cinco características essenciais** respondem à pergunta "o que faz um serviço
+ser considerado nuvem?". São o autoatendimento sob demanda, o amplo acesso pela
+rede, o agrupamento de recursos, a elasticidade rápida e o serviço mensurado.
+Detalhes em [Características essenciais](/nuvem/caracteristicas/).
+
+**Os três modelos de serviço** respondem a "o que o provedor entrega?". Podem ser
+a infraestrutura (IaaS), uma plataforma para desenvolver aplicações (PaaS) ou o
+software pronto (SaaS). Detalhes em
+[Modelos de serviço](/nuvem/modelos-de-servico/).
+
+**Os quatro modelos de implantação** respondem a "quem usa e quem controla a
+infraestrutura?". Podem ser pública, privada, híbrida ou comunitária. Detalhes em
+[Modelos de implantação](/nuvem/modelos-de-implantacao/).
+
+:::tip[Para fixar]
+Um jeito fácil de lembrar a estrutura do NIST é o "5-3-4": **5** características,
+**3** modelos de serviço e **4** modelos de implantação.
+:::
+
+## Por onde começar
+
+Uma ordem de estudo que funciona bem é a seguinte:
+
+1. [Conceitos básicos](/nuvem/conceitos/): o que é a nuvem, vantagens, riscos e os
+   termos que aparecem o tempo todo.
+2. [Características essenciais](/nuvem/caracteristicas/): o que define um serviço
+   de nuvem.
+3. [Modelos de serviço](/nuvem/modelos-de-servico/): IaaS, PaaS e SaaS.
+4. [Modelos de implantação](/nuvem/modelos-de-implantacao/): pública, privada,
+   híbrida e comunitária.
+
+## Revisão
+
+- A computação em nuvem entrega recursos de TI pela rede, sob demanda, com
+  pagamento conforme o uso.
+- O NIST organiza o tema em **5 características**, **3 modelos de serviço** e
+  **4 modelos de implantação**.
+- Características dizem o que é nuvem, serviços dizem o que é entregue e
+  implantação diz quem usa e controla.
+
+## Exercícios
+
+Tente responder antes de abrir o gabarito.
+
+**1.** Quais são os três eixos usados pelo NIST para organizar a computação em
+nuvem?
+
+<details>
+<summary>Ver resposta</summary>
+
+As cinco características essenciais, os três modelos de serviço (IaaS, PaaS e
+SaaS) e os quatro modelos de implantação (pública, privada, híbrida e
+comunitária).
+
+</details>
+
+**2.** Qual pergunta cada eixo responde?
+
+<details>
+<summary>Ver resposta</summary>
+
+As **características** respondem "o que faz um serviço ser nuvem?". Os **modelos
+de serviço** respondem "o que o provedor entrega?". Os **modelos de implantação**
+respondem "quem usa e quem controla a infraestrutura?".
+
+</details>
+
+**3.** Explique a analogia entre a nuvem e a energia elétrica.
+
+<details>
+<summary>Ver resposta</summary>
+
+Assim como a maioria das pessoas não constrói a própria usina e apenas usa a
+energia da rede, pagando pelo consumo, na nuvem a organização usa os recursos de
+computação do provedor e paga conforme o uso, sem comprar nem manter servidores.
+
+</details>
+
+## Referências
+
+- [NIST SP 800-145: The NIST Definition of Cloud Computing](https://csrc.nist.gov/pubs/sp/800/145/final)
+- Armbrust, M. et al. *A View of Cloud Computing*. Communications of the ACM,
+  v. 53, n. 4, 2010.
