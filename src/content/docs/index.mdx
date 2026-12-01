@@ -6,10 +6,13 @@ hero:
   title: ParaTISaber
   tagline: Conhecimento de TI aberto e gratuito, para quem quer aprender.
   actions:
-    - text: Comecar pelos conceitos de nuvem
-      link: /nuvem/
+    - text: Começar a estudar
+      link: /programacao/logica/
       icon: right-arrow
       variant: primary
+    - text: Sobre o projeto
+      link: /sobre/
+      variant: secondary
     - text: Ver no GitHub
       link: https://github.com/ruanlcs/paratisaber
       icon: external
@@ -21,17 +24,19 @@ import { Card, CardGrid } from '@astrojs/starlight/components';
 ## O que é o ParaTISaber
 
 O **ParaTISaber** reúne, de forma organizada e gratuita, os principais temas de
-Tecnologia da Informação. A ideia é simples: deixar o conhecimento
-aberto para quem quer aprender, do iniciante ao avançado, sem depender apenas de
-cursos e livros pagos.
+Tecnologia da Informação. A ideia é simples: deixar o conhecimento aberto para quem
+quer aprender, do iniciante ao avançado, sem depender apenas de cursos e livros
+pagos.
 
-Serve para estudantes, autodidatas, profissionais em transição de carreira e,
-tambem, para quem estuda para concursos ou certificações.
+Serve para estudantes, autodidatas e profissionais em transição de carreira, em
+qualquer nível.
+
+## Temas
 
 <CardGrid>
   <Card title="Computação em Nuvem" icon="cloud-download">
-    Conceitos, características essenciais, modelos de serviço (IaaS, PaaS, SaaS)
-    e modelos de implantação.
+    O que é nuvem, características essenciais, modelos de serviço (IaaS, PaaS,
+    SaaS) e modelos de implantação.
     [Começar](/nuvem/)
   </Card>
   <Card title="Programação" icon="seti:python">
@@ -39,22 +44,44 @@ tambem, para quem estuda para concursos ou certificações.
     [Começar](/programacao/logica/)
   </Card>
   <Card title="Análise de Informações" icon="bars">
-    Fluência de dados, governança, mineração e métricas.
+    Fluência em dados, governança, mineração de dados, atributos e métricas.
     [Começar](/analise/fluencia-de-dados/)
   </Card>
   <Card title="Banco de Dados" icon="seti:db">
-    Modelagem relacional e principais SGBDs.
-    [Começar](/banco-de-dados/modelagem-relacional/)
+    Introdução, modelagem relacional e principais SGBDs.
+    [Começar](/banco-de-dados/introducao/)
   </Card>
   <Card title="BI, DW e Big Data" icon="puzzle">
-    Business Intelligence, Data Warehouse, Hadoop e Spark.
-    [Começar](/big-data/)
+    BI e Data Warehouse, Big Data, Hadoop e Spark.
+    [BI e DW](/bi-dw/) e [Big Data](/big-data/)
   </Card>
   <Card title="Machine Learning e PLN" icon="rocket">
-    Fundamentos de aprendizado de máquina e processamento de linguagem natural.
-    [Começar](/machine-learning/)
+    Aprendizado de máquina e processamento de linguagem natural.
+    [Machine Learning](/machine-learning/) e [PLN](/pln/)
   </Card>
 </CardGrid>
+
+## Por onde começar
+
+Se você está começando do zero, uma ordem que funciona bem é esta:
+
+1. [Lógica de programação](/programacao/logica/): a base de qualquer linguagem.
+2. [Python](/programacao/python/): aplicar a lógica em uma linguagem real.
+3. [Introdução a banco de dados](/banco-de-dados/introducao/), depois
+   [Modelagem relacional](/banco-de-dados/modelagem-relacional/) e
+   [Principais SGBDs](/banco-de-dados/sgbds/): como os dados são guardados.
+4. [Dados, atributos e métricas](/analise/dados-atributos-metricas/) e
+   [Fluência em dados](/analise/fluencia-de-dados/): como entender e usar dados.
+5. A partir daí, escolha o que mais interessa: [nuvem](/nuvem/),
+   [BI e Data Warehouse](/bi-dw/), [Big Data](/big-data/) ou
+   [Machine Learning](/machine-learning/).
+
+## Como funcionam os artigos
+
+Os artigos seguem, sempre que o tema permite, a mesma estrutura: os **conceitos
+fundamentais**, uma explicação de **como funciona**, **exemplos** e **diagramas**
+quando ajudam, uma **revisão**, **exercícios com gabarito** para testar o que você
+aprendeu e **referências** para se aprofundar. Nem todo tema usa todas as partes.
 
 ## Como contribuir
 
