@@ -1,0 +1,285 @@
+---
+title: "Modelagem relacional: modelo conceitual e lógico, chaves e normalização"
+description: "Aprenda o modelo relacional de banco de dados: tabelas, MER e DER, os níveis conceitual, lógico e físico, chaves primária e estrangeira, cardinalidade e as formas normais (1FN, 2FN e 3FN)."
+---
+
+import Mermaid from '../../../components/Mermaid.astro';
+
+A **modelagem relacional** é a forma mais usada de organizar dados em bancos de
+dados. Ela representa a informação em **tabelas**, também chamadas de relações,
+formadas por linhas e colunas. O modelo foi proposto por Edgar F. Codd, em 1970, e
+até hoje é a base de sistemas como PostgreSQL, MySQL, Oracle e SQL Server.
+
+Modelar bem é decidir **quais tabelas existem, o que cada uma guarda e como elas se
+ligam**. Uma boa modelagem evita dados repetidos e inconsistentes, facilita as
+consultas e torna o sistema mais fácil de manter. Esta página mostra o caminho: das
+ideias do negócio até as tabelas prontas para o SGBD. Se você ainda não viu o
+básico, comece por [Introdução a banco de dados](/banco-de-dados/introducao/).
+
+## Conceitos fundamentais
+
+### Tabelas, linhas e colunas
+
+Uma **tabela** guarda dados sobre um mesmo assunto, como clientes. Cada **linha**
+(também chamada de tupla ou registro) é uma ocorrência, como um cliente específico.
+Cada **coluna** (atributo ou campo) é uma característica, como o nome ou o e-mail.
+
+Exemplo da tabela `Cliente`:
+
+| id | nome | email |
+| --- | --- | --- |
+| 1 | Ana | ana@email.com |
+| 2 | Bruno | bruno@email.com |
+
+### Os três níveis de modelagem
+
+A modelagem costuma ser feita em níveis, do mais próximo do negócio ao mais próximo
+da tecnologia:
+
+| Nível | O que descreve | Depende do SGBD? |
+| --- | --- | --- |
+| **Conceitual** | Entidades, atributos e relacionamentos do negócio, em um diagrama | Não |
+| **Lógico** | Tabelas, colunas, chaves e normalização | Não (só do modelo relacional) |
+| **Físico** | Tipos de dados, índices e comandos SQL do SGBD escolhido | Sim |
+
+O **modelo conceitual** é o primeiro rascunho e conversa com quem conhece o negócio.
+O **modelo lógico** o traduz em tabelas e chaves, aplicando a normalização. E o
+**modelo físico** acrescenta os detalhes de implementação, como o tipo exato de cada
+coluna no SGBD escolhido.
+
+## Como funciona
+
+### Modelo entidade-relacionamento (MER)
+
+No nível conceitual, usa-se o **MER**, representado graficamente pelo **Diagrama
+Entidade-Relacionamento (DER)**. Uma **entidade** é um objeto do mundo real sobre o
+qual guardamos dados, como Cliente, Produto ou Pedido. Um **atributo** é uma
+propriedade da entidade, como nome ou preço. E um **relacionamento** é a associação
+entre entidades, como um Cliente *faz* um Pedido.
+
+Este é o DER de uma pequena loja, em que cada pedido pertence a um cliente e pode
+ter vários itens:
+
+<Mermaid code={`erDiagram
+    CLIENTE ||--o{ PEDIDO : faz
+    PEDIDO ||--|{ ITEM_PEDIDO : contem
+    PRODUTO ||--o{ ITEM_PEDIDO : "aparece em"
+    CLIENTE {
+        int id PK
+        string nome
+        string email
+    }
+    PEDIDO {
+        int id PK
+        int cliente_id FK
+        date data_pedido
+    }
+`} />
+
+### Chaves
+
+As chaves garantem a identificação e a ligação entre as tabelas:
+
+| Chave | O que é |
+| --- | --- |
+| **Primária (PK)** | Identifica de forma única cada linha. Não se repete e não pode ser vazia. |
+| **Estrangeira (FK)** | Campo que aponta para a chave primária de outra tabela, criando o vínculo. |
+| **Candidata** | Qualquer campo (ou conjunto) que poderia ser chave primária. |
+| **Composta** | Chave formada por mais de um campo. |
+
+Na tabela `Pedido`, o campo `cliente_id` é uma **chave estrangeira** que aponta para o
+`id` (chave primária) da tabela `Cliente`. É ela que garante a **integridade
+referencial**: o banco não permite criar um pedido para um cliente que não existe.
+
+### Cardinalidade dos relacionamentos
+
+A **cardinalidade** indica quantas ocorrências de uma entidade se relacionam com
+outra. No relacionamento **um para um (1:1)**, cada registro de A se liga a no máximo
+um de B, como uma pessoa e o seu CPF. No **um para muitos (1:N)**, um registro de A
+se liga a vários de B, como um cliente que faz vários pedidos. No **muitos para
+muitos (N:N)**, vários registros de A se ligam a vários de B, como alunos e
+disciplinas: um aluno cursa várias disciplinas, e uma disciplina tem vários alunos.
+
+Um relacionamento N:N não é implementado diretamente. Cria-se uma **tabela
+associativa** (ou de junção) no meio, que o quebra em dois relacionamentos 1:N. Para
+alunos e disciplinas, ela seria a tabela `matricula`, com uma chave primária composta:
+
+```sql
+CREATE TABLE matricula (
+    aluno_id      INTEGER,
+    disciplina_id INTEGER,
+    PRIMARY KEY (aluno_id, disciplina_id),
+    FOREIGN KEY (aluno_id) REFERENCES aluno (id),
+    FOREIGN KEY (disciplina_id) REFERENCES disciplina (id)
+);
+```
+
+## Exemplo: do modelo ao SQL
+
+Voltando ao DER da loja, o modelo lógico gera as tabelas `Cliente` e `Pedido`. No
+nível físico, com comandos SQL, elas ficam assim:
+
+```sql
+CREATE TABLE cliente (
+    id    INTEGER PRIMARY KEY,
+    nome  VARCHAR(100) NOT NULL,
+    email VARCHAR(100)
+);
+
+CREATE TABLE pedido (
+    id          INTEGER PRIMARY KEY,
+    cliente_id  INTEGER NOT NULL,
+    data_pedido DATE NOT NULL,
+    FOREIGN KEY (cliente_id) REFERENCES cliente (id)
+);
+```
+
+O `PRIMARY KEY` marca a chave primária, o `NOT NULL` impede valores vazios e o
+`FOREIGN KEY ... REFERENCES` cria o vínculo entre as tabelas. Os comandos de
+definição como o `CREATE TABLE` fazem parte do grupo DDL, explicado em
+[Principais SGBDs](/banco-de-dados/sgbds/).
+
+## Normalização
+
+A **normalização** é um processo que organiza as tabelas para **reduzir redundância**
+e evitar **anomalias**. Sem ela, os mesmos dados ficam repetidos em vários lugares, e
+surgem três tipos de anomalia: a de **inserção** (não conseguir cadastrar um dado
+sem outro), a de **atualização** (mudar um dado em um lugar e esquecer em outro) e a
+de **remoção** (apagar um dado e perder outro junto). As três primeiras formas
+normais são as mais importantes.
+
+### Primeira forma normal (1FN)
+
+Cada campo guarda um **único valor**, sem listas nem grupos repetidos. A tabela
+abaixo viola a 1FN, porque a coluna `produtos` guarda vários valores:
+
+| pedido | produtos |
+| --- | --- |
+| 1 | caneta, caderno |
+
+Para corrigir, cada produto passa a ocupar uma linha própria:
+
+| pedido | produto |
+| --- | --- |
+| 1 | caneta |
+| 1 | caderno |
+
+### Segunda forma normal (2FN)
+
+Está na 1FN e **todo campo depende da chave primária inteira**. Isso importa quando a
+chave é composta. Na tabela `item_pedido`, com chave (`pedido_id`, `produto_id`), o
+campo `nome_produto` depende só de `produto_id`, ou seja, de parte da chave:
+
+| pedido_id | produto_id | nome_produto | quantidade |
+| --- | --- | --- | --- |
+| 1 | 10 | Caneta | 2 |
+| 2 | 10 | Caneta | 5 |
+
+O nome "Caneta" se repete. A solução é mover `nome_produto` para uma tabela `produto`,
+deixando em `item_pedido` só o que depende dos dois campos da chave (a quantidade).
+
+### Terceira forma normal (3FN)
+
+Está na 2FN e **não há dependência entre campos que não sejam chave**, a chamada
+dependência transitiva. Na tabela `cliente (id, nome, cep, cidade)`, a `cidade`
+depende do `cep`, e não diretamente do cliente. Se vários clientes moram no mesmo CEP,
+a cidade se repete. A solução é criar uma tabela `endereco`, ligada por `cep`, que
+guarda a cidade uma única vez.
+
+:::tip[Para fixar]
+Uma regra prática para chegar à 3FN: cada atributo deve depender "da chave, de toda a
+chave e de nada além da chave".
+:::
+
+Em projetos de análise, como os de [BI e Data Warehouse](/bi-dw/), às vezes se faz o
+contrário de propósito, a **desnormalização**, para acelerar consultas, aceitando
+alguma repetição de dados.
+
+## Revisão
+
+- O **modelo relacional** organiza os dados em **tabelas** com linhas e colunas.
+- A modelagem tem os níveis **conceitual** (DER), **lógico** (tabelas e chaves) e
+  **físico** (SQL do SGBD).
+- **PK** identifica a linha. **FK** liga uma tabela a outra e garante a integridade
+  referencial.
+- A cardinalidade pode ser **1:1**, **1:N** ou **N:N**. O N:N exige uma tabela
+  associativa.
+- A **normalização** reduz redundância: 1FN (valores únicos), 2FN (depende da chave
+  inteira) e 3FN (sem dependência transitiva).
+
+## Exercícios
+
+Tente responder antes de abrir o gabarito.
+
+**1.** Qual a diferença entre o modelo conceitual, o lógico e o físico?
+
+<details>
+<summary>Ver resposta</summary>
+
+O **conceitual** descreve entidades e relacionamentos do negócio, em um diagrama,
+sem depender do SGBD. O **lógico** traduz isso em tabelas, colunas, chaves e
+normalização. O **físico** acrescenta os detalhes do SGBD escolhido, como tipos de
+dados, índices e comandos SQL.
+
+</details>
+
+**2.** Qual a função da chave estrangeira? Dê um exemplo do modelo da loja.
+
+<details>
+<summary>Ver resposta</summary>
+
+Ela aponta para a chave primária de outra tabela, criando o vínculo entre elas e
+garantindo a integridade referencial. Na loja, `cliente_id` em `Pedido` aponta para
+o `id` de `Cliente`, e o banco não aceita um pedido de um cliente que não existe.
+
+</details>
+
+**3.** Como se implementa um relacionamento muitos para muitos entre alunos e
+disciplinas?
+
+<details>
+<summary>Ver resposta</summary>
+
+Com uma **tabela associativa**, como `matricula`, que guarda o `aluno_id` e o
+`disciplina_id` e quebra o N:N em dois relacionamentos 1:N.
+
+</details>
+
+**4.** A tabela `pedido (numero, produtos)` tem na coluna `produtos` o valor
+"caneta, caderno". Qual forma normal ela viola e como corrigir?
+
+<details>
+<summary>Ver resposta</summary>
+
+Viola a **1FN**, pois o campo guarda mais de um valor. A correção é colocar cada
+produto em uma linha própria.
+
+</details>
+
+**5.** Na tabela `item_pedido (pedido_id, produto_id, nome_produto, quantidade)`, com
+chave (`pedido_id`, `produto_id`), qual problema há com `nome_produto`?
+
+<details>
+<summary>Ver resposta</summary>
+
+O `nome_produto` depende só de `produto_id`, que é parte da chave. Isso viola a
+**2FN** e repete o nome. A solução é mover `nome_produto` para uma tabela `produto`.
+
+</details>
+
+**6.** Cite os três tipos de anomalia que a normalização busca evitar.
+
+<details>
+<summary>Ver resposta</summary>
+
+As anomalias de **inserção**, de **atualização** e de **remoção**.
+
+</details>
+
+## Referências
+
+- Codd, E. F. *A Relational Model of Data for Large Shared Data Banks*.
+  Communications of the ACM, v. 13, n. 6, 1970.
+- Heuser, C. A. *Projeto de Banco de Dados*. Bookman.
+- Elmasri, R.; Navathe, S. B. *Sistemas de Banco de Dados*. Pearson.
+- Date, C. J. *Introdução a Sistemas de Bancos de Dados*. Campus.
