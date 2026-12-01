@@ -1,0 +1,161 @@
+---
+title: "Características essenciais da computação em nuvem (NIST)"
+description: Conheça as cinco características essenciais da computação em nuvem segundo o NIST, com exemplos, a diferença entre escalabilidade e elasticidade, um mnemônico e exercícios.
+---
+
+import Mermaid from '../../../components/Mermaid.astro';
+
+Nem todo serviço que está na internet é computação em nuvem. Para ajudar a
+distinguir, o **NIST** definiu **cinco características essenciais** que um serviço
+precisa ter para ser considerado nuvem. Elas funcionam como um teste: se o serviço
+não tem essas características, ele pode até estar hospedado em um provedor, mas não
+é nuvem no sentido da definição.
+
+<Mermaid code={`flowchart TD
+    N["Serviço de nuvem"] --> A["1. Autoatendimento sob demanda"]
+    N --> B["2. Amplo acesso pela rede"]
+    N --> C["3. Agrupamento de recursos"]
+    N --> D["4. Elasticidade rápida"]
+    N --> E["5. Serviço mensurado"]
+`} />
+
+## Conceitos fundamentais
+
+### 1. Autoatendimento sob demanda
+
+No **autoatendimento sob demanda** (*on-demand self-service*), o usuário cria e
+libera recursos, como servidores e armazenamento, por conta própria, na hora em
+que precisa e **sem interação humana** com o provedor. Em um painel de controle,
+por exemplo, é possível criar um servidor virtual em poucos minutos, sem abrir um
+chamado nem esperar aprovação de ninguém.
+
+### 2. Amplo acesso pela rede
+
+Pelo **amplo acesso pela rede** (*broad network access*), os recursos estão
+disponíveis pela rede e podem ser acessados por mecanismos padrão, a partir de
+diferentes tipos de dispositivo, como celulares, tablets, notebooks e estações de
+trabalho. O mesmo serviço pode ser usado do computador do escritório, do celular ou
+de casa, sem exigir um equipamento específico.
+
+### 3. Agrupamento de recursos
+
+No **agrupamento de recursos** (*resource pooling*), o provedor reúne seus recursos
+físicos e virtuais em um grande conjunto e os distribui entre vários clientes, no
+modelo chamado **multi-tenant**. Os recursos são atribuídos e reatribuídos
+dinamicamente conforme a demanda de cada cliente. Em geral, o cliente não sabe a
+localização exata dos recursos que usa, mas pode escolher um nível mais amplo, como
+o país ou a região.
+
+### 4. Elasticidade rápida
+
+A **elasticidade rápida** (*rapid elasticity*) é a capacidade de aumentar e diminuir
+os recursos rapidamente, muitas vezes de forma automática, acompanhando a demanda.
+Para o cliente, a capacidade parece ilimitada e disponível a qualquer momento. Em
+uma loja virtual, por exemplo, o sistema pode ganhar mais servidores durante uma
+promoção e devolvê-los depois, sem intervenção manual.
+
+### 5. Serviço mensurado
+
+No **serviço mensurado** (*measured service*), o uso dos recursos é monitorado,
+controlado e relatado, o que traz transparência para o provedor e para o cliente. É
+essa medição que permite cobrar pelo uso real, no modelo *pay-per-use*, e que dá ao
+cliente informação para acompanhar e controlar o próprio gasto.
+
+## Escalabilidade e elasticidade
+
+Os dois termos são parecidos e costumam ser confundidos. A **escalabilidade** é a
+capacidade de um sistema de **crescer** para atender mais demanda, adicionando
+recursos. A **elasticidade** vai além: é crescer **e diminuir** de forma rápida e,
+em geral, automática, acompanhando a demanda. Um sistema pode ser escalável sem
+ser elástico, se precisar de intervenção manual e demorada para mudar de tamanho.
+Na nuvem, a elasticidade é o que evita pagar por capacidade parada.
+
+:::tip[Como lembrar]
+Uma forma de decorar as cinco características é **A-A-A-E-M**: **A**utoatendimento,
+**A**mplo acesso, **A**grupamento, **E**lasticidade e **M**ensuração.
+:::
+
+## Exemplo: um site de ingressos
+
+Imagine um site que vende ingressos de shows. Quando uma venda importante abre, o
+número de visitantes sobe de poucas centenas para milhares em minutos. Em uma
+infraestrutura tradicional, seria preciso ter servidores sobrando o ano inteiro para
+aguentar esse pico.
+
+Na nuvem, as cinco características aparecem juntas. A equipe cria os servidores
+extras sozinha pelo painel (**autoatendimento**), os usuários acessam de qualquer
+dispositivo (**amplo acesso**), os servidores vêm do conjunto de recursos do
+provedor (**agrupamento**), a capacidade cresce no pico e volta ao normal depois
+(**elasticidade**) e o custo é calculado pelo uso real (**serviço mensurado**).
+
+## Revisão
+
+- O NIST define **cinco características essenciais** de um serviço de nuvem.
+- **Autoatendimento sob demanda:** o usuário cria recursos sem intervenção humana.
+- **Amplo acesso pela rede:** acesso por mecanismos padrão, de vários dispositivos.
+- **Agrupamento de recursos:** recursos compartilhados entre clientes (multi-tenant).
+- **Elasticidade rápida:** aumentar e diminuir recursos conforme a demanda.
+- **Serviço mensurado:** uso monitorado e cobrado conforme o consumo.
+
+## Exercícios
+
+Tente responder antes de abrir o gabarito.
+
+**1.** Quais são as cinco características essenciais da nuvem?
+
+<details>
+<summary>Ver resposta</summary>
+
+Autoatendimento sob demanda, amplo acesso pela rede, agrupamento de recursos,
+elasticidade rápida e serviço mensurado.
+
+</details>
+
+**2.** Qual característica permite que um cliente seja cobrado pelo uso real dos
+recursos?
+
+<details>
+<summary>Ver resposta</summary>
+
+O **serviço mensurado**, porque o uso é monitorado e relatado, o que permite
+cobrar conforme o consumo.
+
+</details>
+
+**3.** Qual a diferença entre escalabilidade e elasticidade?
+
+<details>
+<summary>Ver resposta</summary>
+
+A escalabilidade é a capacidade de crescer para atender mais demanda. A
+elasticidade é crescer **e diminuir** rapidamente, em geral de forma automática,
+acompanhando a demanda.
+
+</details>
+
+**4.** O que significa o modelo multi-tenant na característica de agrupamento de
+recursos?
+
+<details>
+<summary>Ver resposta</summary>
+
+Significa que o provedor atende vários clientes com o mesmo conjunto de recursos,
+atribuídos dinamicamente conforme a demanda de cada um.
+
+</details>
+
+**5.** Um cliente cria um servidor sozinho, pelo painel, em poucos minutos e sem
+falar com ninguém do provedor. Qual característica isso ilustra?
+
+<details>
+<summary>Ver resposta</summary>
+
+O **autoatendimento sob demanda**.
+
+</details>
+
+## Referências
+
+- [NIST SP 800-145: The NIST Definition of Cloud Computing](https://csrc.nist.gov/pubs/sp/800/145/final)
+- Armbrust, M. et al. *A View of Cloud Computing*. Communications of the ACM,
+  v. 53, n. 4, 2010.
